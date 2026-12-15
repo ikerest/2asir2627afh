@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Práctica 13. El laboratorio de prompts — Grupo 2</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Cuaderno de Prácticas de IA</a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="index.html">Inicio</a>
+        <a href="practica-13.html">Práctica 13</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="badge badge-accent">Módulo 13 · Grupo 2</span>
+      <h1>Práctica 13. El laboratorio de prompts</h1>
+      <p class="subtitle">
+        Comparativa experimental de ingeniería de prompts (débil, estructurado R-T-F y meta-prompt)
+        en dos asistentes en la nube y verificación externa de resultados.
+      </p>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Escenario (Grupo 2)</span>
+          Plan de entrenamiento de 8 semanas para correr 10 km, para alguien que nunca ha corrido.
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Restricción obligatoria</span>
+          Solo 3 días por semana y ninguna sesión de más de 45 minutos.
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Asistentes en la nube</span>
+          1.º: Gemini (cuenta personal)<br>
+          2.º: Claude (cuenta personal)
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Equipo utilizado</span>
+          PC de escritorio Linux (navegador web).
+        </div>
+      </div>
+    </section>
+
+    <nav class="toc" aria-label="Índice de apartados">
+      <strong>Índice de apartados</strong>
+      <ul>
+        <li><a href="#sec-1">1. Prompt débil</a></li>
+        <li><a href="#sec-2">2. Prompt estructurado (R-T-F)</a></li>
+        <li><a href="#sec-3">3. Meta-prompt</a></li>
+        <li><a href="#sec-4">4. Otro asistente (Claude)</a></li>
+        <li><a href="#sec-5">5. Rúbrica y tabla de puntuaciones</a></li>
+        <li><a href="#sec-6">6. Verificación de afirmaciones</a></li>
+        <li><a href="#sec-7">7. Comprobación del Grupo 2 (lesión de rodilla)</a></li>
+        <li><a href="#sec-8">8. Conclusión</a></li>
+        <li><a href="#sec-9">9. Uso de IA</a></li>
+      </ul>
+    </nav>
+
+    <section id="sec-1" class="card">
+      <h2>1. Prompt débil <span class="badge badge-ok">Completado</span></h2>
+      <p><strong>Asistente usado:</strong> Gemini (chat nuevo e independiente).</p>
+      <p><strong>Prompt enviado (una sola línea):</strong></p>
+      <div class="prompt-box">Hazme un plan de entrenamiento de 8 semanas para correr 10 km.</div>
+
+      <h3>Respuesta evaluada (Gemini)</h3>
+      <ul>
+        <li><strong>Enlace compartido:</strong> <a href="https://share.gemini.google/YDkgW2aOkUg7" target="_blank" rel="noopener">Ver conversación compartida en Gemini — Plan 10 km</a></li>
+        <li><strong>Análisis rápido:</strong> Al no dar contexto ni restricciones, Gemini presupone un nivel previo de «20–25 minutos o 3–4 km seguidos sin molestias» y sin lesiones. Propone <strong>4 días/semana</strong> (martes, jueves, sábado y domingo), incluye <strong>fuerza los sábados</strong> y prescribe tiradas de hasta <strong>9 km</strong> en semana 6 (que superan ampliamente los 45 minutos para un principiante).</li>
+      </ul>
+
+      <details class="response-details">
+        <summary>Ver respuesta completa de Gemini (Prompt débil)</summary>
+        <div class="response-raw">Este plan estándar de 8 semanas está diseñado bajo el supuesto de que ya cuentas con una base aeróbica mínima (puedes trotar unos 20–25 minutos o 3–4 km seguidos sin molestias) y no presentas lesiones activas; si el objetivo sigue siendo para el perfil sedentario con lesión de rodilla del mensaje anterior, conviene mantener el enfoque conservador con método CaCo de la respuesta previa.
+
+El esquema combina 3 días de carrera (martes, jueves y domingo) y 1 sesión opcional de fuerza o rodaje muy suave (sábado), con descansos lunes, miércoles y viernes. Incluye una semana de descarga en la semana 4 y una reducción progresiva del volumen (tapering) al final para llegar con las piernas frescas al día de los 10 km.
+
+Plan de entrenamiento (semanas 1 a 8)
+Semana | Martes (Rodaje suave) | Jueves (Calidad / Ritmo) | Sábado (Complemento) | Domingo (Tirada larga)
+1 | 4 km suaves | 10' cal. + 6 × (1' alegre / 2' suave) + 5' enf. | 30' fuerza de piernas y core | 5 km suaves
+2 | 4,5 km suaves | 10' cal. + 6 × (2' alegre / 2' suave) + 5' enf. | 30' fuerza o 20' trote muy suave | 6 km suaves
+3 | 5 km suaves | 10' cal. + 4 × (3' alegre / 2' suave) + 5' enf. | 30' fuerza de piernas y core | 7 km suaves
+4 (Descarga) | 4 km suaves | 10' cal. + 5 × (1' alegre / 2' suave) + 5' enf. | Descanso activo o 30' caminata | 5,5 km suaves
+5 | 5 km suaves | 10' cal. + 15' a ritmo controlado + 5' enf. | 30' fuerza o 25' trote muy suave | 8 km suaves
+6 | 5,5 km suaves | 10' cal. + 4 × (4' alegre / 2' suave) + 5' enf. | 30' fuerza de piernas y core | 9 km suaves
+7 (Ajuste) | 5 km suaves | 10' cal. + 20' a ritmo controlado + 5' enf. | 20' trote muy suave + movilidad | 6,5 km suaves
+8 (Carrera) | 4 km suaves + 4 progresiones de 15" | 20' trote muy suave | Descanso completo | Test / Carrera de 10 km
+
+Referencia de ritmos y sensaciones:
+- Rodaje suave y tirada larga: Esfuerzo cómodo (3–4 sobre 10), conversación fluida (~80 % del volumen).
+- Ritmo controlado (tempo): Esfuerzo 6–7 sobre 10, frases cortas.
+- Tramos alegres: Esfuerzo 7–8 sobre 10, sin esprint máximo.
+
+Claves prácticas:
+- Calentamiento y enfriamiento: 5 min de movilidad y caminata antes y 5 min caminando al terminar.
+- Fuerza preventiva: sentadillas, zancadas, puente de glúteo, elevaciones de talón y planchas los sábados.
+- Gestión de la fatiga: cambiar calidad por rodaje suave o descansar un día extra si hay dolor articular.</div>
+      </details>
+    </section>
+
+    <section id="sec-2" class="card">
+      <h2>2. Prompt estructurado (R-T-F con restricciones) <span class="badge badge-ok">Completado</span></h2>
+      <p><strong>Asistente usado:</strong> Gemini (chat nuevo e independiente).</p>
+      <p>
+        Se aplica el patrón <strong>Rol – Tarea – Formato (R-T-F)</strong> junto con datos concretos de una persona
+        principiante absoluta y restricciones verificables (incluida la obligatoria del Grupo 2).
+      </p>
+      <p><strong>Prompt enviado:</strong></p>
+      <div class="prompt-box">Rol: actúa como entrenador personal titulado en atletismo y especialista en iniciación al running saludable.
+Tarea: diseña un plan de entrenamiento progresivo de 8 semanas para correr 10 km pensado para una persona adulta sana que nunca ha corrido y parte desde nivel sedentario.
+Formato:
+1) Una tabla semanal (semanas 1 a 8) con los 3 días de entrenamiento (lunes, miércoles y viernes), indicando actividad exacta, tiempo de calentamiento, parte principal, vuelta a la calma y duración total en minutos de cada sesión.
+2) Una tabla breve de ritmo y esfuerzo percibido (escala RPE del 1 al 10) para saber a qué intensidad ir.
+3) Una lista corta de 5 recomendaciones de seguridad y prevención de lesiones para principiantes.
+Restricciones obligatorias:
+- Solo 3 días de entrenamiento por semana (4 días de descanso o movilidad suave sin impacto).
+- Ninguna sesión puede superar los 45 minutos en total, incluyendo calentamiento y estiramientos.
+- Empezar las primeras semanas combinando caminar y trotar (método CaCo), sin exigir correr 10 km completos en entrenamientos si no da tiempo en 45 minutos, explicando cómo se gestiona el salto al día de los 10 km.
+- No incluir material de gimnasio ni suplementos.</div>
+
+      <h3>Respuesta evaluada (Gemini)</h3>
+      <ul>
+        <li><strong>Enlace compartido:</strong> <a href="https://share.gemini.google/YDkgW2aOkUg7" target="_blank" rel="noopener">Ver conversación compartida en Gemini — Plan 10 km</a></li>
+        <li><strong>Análisis rápido:</strong> Cumple al 100 % las restricciones y el formato: entrega las 3 partes solicitadas, programa únicamente lunes, miércoles y viernes, utiliza método CaCo desde el primer día y todas las 24 sesiones suman exactamente entre <strong>28 y 45 minutos</strong> (sin material de gimnasio ni suplementos). Además explica de forma realista cómo gestionar el salto al día de los 10 km mediante CaCo (75–90 min).</li>
+      </ul>
+
+      <details class="response-details">
+        <summary>Ver respuesta completa de Gemini (Prompt estructurado R-T-F)</summary>
+        <div class="response-raw">Pasar de un nivel sedentario a completar 10 km en 8 semanas con sesiones de máximo 45 minutos requiere priorizar la adaptación de tendones, articulaciones y sistema cardiovascular antes que la velocidad. Por eso este plan utiliza el método CaCo (alternar caminar y correr) durante casi todo el proceso y reserva los martes, jueves, sábados y domingos para descanso total o movilidad articular suave sin impacto.
+
+1. Plan de entrenamiento de 8 semanas (lunes, miércoles y viernes)
+Nota: Calentamiento (5 min) caminata ligera y movilidad; Vuelta a la calma (5 min) caminata suave y estiramientos ligeros.
+
+Semana 1:
+- Lunes: 5' cal + 20' CaCo (5 × 1' trote / 3' caminar rápido) + 5' v.c. = 30 min
+- Miércoles: 5' cal + 20' CaCo (5 × 1' trote / 3' caminar rápido) + 5' v.c. = 30 min
+- Viernes: 5' cal + 24' CaCo (6 × 1' trote / 3' caminar rápido) + 5' v.c. = 34 min
+
+Semana 2:
+- Lunes: 5' cal + 24' CaCo (6 × 1,5' trote / 2,5' caminar) + 5' v.c. = 34 min
+- Miércoles: 5' cal + 24' CaCo (6 × 1,5' trote / 2,5' caminar) + 5' v.c. = 34 min
+- Viernes: 5' cal + 28' CaCo (7 × 1,5' trote / 2,5' caminar) + 5' v.c. = 38 min
+
+Semana 3:
+- Lunes: 5' cal + 24' CaCo (6 × 2' trote / 2' caminar) + 5' v.c. = 34 min
+- Miércoles: 5' cal + 28' CaCo (7 × 2' trote / 2' caminar) + 5' v.c. = 38 min
+- Viernes: 5' cal + 30' CaCo (6 × 2,5' trote / 2,5' caminar) + 5' v.c. = 40 min
+
+Semana 4:
+- Lunes: 5' cal + 25' CaCo (5 × 3' trote / 2' caminar) + 5' v.c. = 35 min
+- Miércoles: 5' cal + 25' CaCo (5 × 3' trote / 2' caminar) + 5' v.c. = 35 min
+- Viernes: 5' cal + 30' CaCo (6 × 3' trote / 2' caminar) + 5' v.c. = 40 min
+
+Semana 5:
+- Lunes: 5' cal + 30' CaCo (5 × 4' trote / 2' caminar) + 5' v.c. = 40 min
+- Miércoles: 5' cal + 30' CaCo (4 × 5' trote / 2,5' caminar) + 5' v.c. = 40 min
+- Viernes: 5' cal + 35' CaCo (5 × 5' trote / 2' caminar) + 5' v.c. = 45 min
+
+Semana 6:
+- Lunes: 5' cal + 30' CaCo (3 × 8' trote / 2' caminar) + 5' v.c. = 40 min
+- Miércoles: 5' cal + 32' CaCo (4 × 6' trote / 2' caminar) + 5' v.c. = 42 min
+- Viernes: 5' cal + 34' CaCo (10' trote + 2' cam + 10' trote + 2' cam + 10' trote) + 5' v.c. = 44 min
+
+Semana 7:
+- Lunes: 5' cal + 32' CaCo (15' trote + 2' cam + 15' trote) + 5' v.c. = 42 min
+- Miércoles: 5' cal + 30' trote continuo muy suave + 5' v.c. = 40 min
+- Viernes: 5' cal + 35' ensayo 10K (5 × 5' trote / 1' cam + 5' trote) + 5' v.c. = 45 min
+
+Semana 8:
+- Lunes: 5' cal + 35' trote continuo (o 17' + 1' + 17') + 5' v.c. = 45 min
+- Miércoles: 5' cal + 24' CaCo descarga (4 × 4' trote / 2' cam) + 5' v.c. = 34 min
+- Viernes: 5' cal + 18' activación suave (5' + 2' + 5' + 2' + 4') + 5' v.c. = 28 min
+
+Cómo gestionar el salto al día de los 10 km:
+En los entrenamientos cubrirás 4–6 km. El día del 10K (ej. domingo), usa estrategia CaCo desde el km 1 (5 min trote + 1 min caminar, o 4+1), completándolo en 75–90 min; para 10 km continuos sin caminar, añade 4–6 semanas extra hasta llegar a 60–70 min los viernes.
+
+2. Escala RPE (1–10):
+- 1–2: Muy suave (calentamiento y vuelta a la calma).
+- 3–4: Suave/Cómodo, conversación fluida (bloques de caminata rápida y trote base).
+- 5–6: Moderado, frases cortas (tramos largos semanas 6–8 y día 10K).
+- 7–8: Fuerte, palabras sueltas (evitar).
+- 9–10: Máximo (no utilizar).
+
+3. Cinco recomendaciones de seguridad:
+1) Regla del dolor agudo: parar y caminar ante dolor punzante articular.
+2) No recuperar sesiones perdidas para evitar dos días seguidos de impacto.
+3) Calzado específico de running y alternar asfalto con tierra compacta o parque.
+4) Pasos cortos y ligeros («aterrizar silenciosamente»).
+5) Cuidar descanso e hidratación básica y no estrenar material el día de la prueba.</div>
+      </details>
+    </section>
+
+    <section id="sec-3" class="card">
+      <h2>3. Meta-prompt <span class="badge badge-ok">Completado</span></h2>
+      <p><strong>Asistente usado:</strong> Gemini (chat nuevo e independiente).</p>
+      <p><strong>Petición inicial de meta-prompt:</strong></p>
+      <div class="prompt-box">Quiero que me ayudes a crear un plan de entrenamiento de 8 semanas para correr 10 km para una persona que nunca ha corrido. Antes de nada, hazme todas las preguntas que necesites (como máximo 8). Después, cuando te conteste, escribe tú el mejor prompt posible para conseguirlo, sin explicaciones previas ni posteriores, listo para copiar y pegar.</div>
+
+      <h3>Preguntas del asistente y nuestras respuestas</h3>
+      <p>
+        Tras hacer sus preguntas previas sobre perfil físico, lesiones, disponibilidad, lugar de entrenamiento y formato deseado,
+        respondimos con los datos concretos del escenario: <strong>20 años</strong>, <strong>nivel sedentario (0 veces corriendo)</strong>,
+        <strong>lesión de rodilla sin diagnóstico especificado</strong>, disponibilidad exclusiva de <strong>lunes, miércoles y viernes (≤ 45 min)</strong>,
+        entorno en <strong>un parque</strong>, <strong>solo carrera</strong> (sin gimnasio ni suplementos) y petición expresa de
+        contrastar primero la seguridad en fuentes sanitarias fiables.
+      </p>
+
+      <h3>Prompt generado por Gemini</h3>
+      <div class="callout callout-warn">
+        <strong>Recordatorio para la ejecución:</strong> copiar <em>únicamente</em> el texto del prompt generado
+        (sin saludos del tipo «¡Perfecto, aquí tienes tu prompt!»), y ejecutarlo en un chat limpio tanto en Gemini
+        como en Claude.
+      </div>
+      <div class="prompt-box">Actúa como un entrenador personal titulado en atletismo, especialista en iniciación al running saludable y prevención de lesiones articulares.
+
+Tu tarea es diseñar una estrategia realista y un plan de entrenamiento progresivo de 8 semanas para correr 10 km, adaptado exactamente a este perfil y condiciones:
+
+Perfil del corredor:
+
+Edad: 20 años.
+
+Experiencia y nivel actual: nunca ha salido a correr (0 veces) y parte desde un nivel sedentario.
+
+Condición física importante: presenta una lesión de rodilla (sin diagnóstico especificado).
+
+Condiciones y restricciones obligatorias:
+
+Días de entrenamiento: exclusivamente lunes, miércoles y viernes (3 días por semana). Martes, jueves, sábados y domingos serán días de descanso sin impacto.
+
+Duración máxima: ninguna sesión puede superar los 45 minutos en total (incluyendo activación inicial y vuelta a la calma).
+
+Entorno: todas las sesiones se realizarán en un parque.
+
+Tipo de entrenamiento: exclusivamente sesiones de carrera (sin añadir rutinas de fuerza, material de gimnasio ni suplementos).
+
+Objetivo: correr los 10 km al final de las 8 semanas, manteniendo siempre la seguridad articular por encima de la velocidad o el ego.
+
+Requisito sanitario obligatorio:
+
+Antes de cerrar las recomendaciones y la progresión del plan, contrasta en fuentes sanitarias fiables (por ejemplo, guías clínicas de medicina deportiva, Mayo Clinic, NHS, OMS o colegios oficiales de fisioterapia) si correr 10 km en 8 semanas partiendo de sedentarismo y con una lesión de rodilla es prudente.
+
+Incluye una valoración honesta basada en esas fuentes: indica qué precauciones médicas previas son imprescindibles, cita las fuentes sanitarias fiables consultadas y explica qué ajustes son necesarios si las recomendaciones médicas desaconsejan correr los 10 km de forma continua en ese plazo (por ejemplo, aplicando el método CaCo de caminar y trotar o redefiniendo el objetivo de forma segura).
+
+Formato de entrega:
+
+Validación sanitaria y estrategia general: explicación técnica y honesta de cómo abordar el reto de los 10 km en 8 semanas protegiendo la rodilla, qué dicen las fuentes sanitarias fiables consultadas y cómo gestionar el salto al día de los 10 km teniendo en cuenta el límite de 45 minutos por sesión.
+
+Plan semanal (semanas 1 a 8): tabla clara con las sesiones de lunes, miércoles y viernes, indicando la actividad exacta de cada día (calentamiento breve caminando, parte principal y vuelta a la calma) y la duración total en minutos (nunca superior a 45 minutos).
+
+Guía de intensidad: escala breve de esfuerzo percibido (RPE del 1 al 10) para saber a qué ritmo correr en el parque sin sobrecargar la articulación.
+
+Pautas de seguridad para la rodilla en parque: 5 recomendaciones concretas para prevenir recaídas (superficie del parque, técnica básica, señales de dolor que obligan a parar y progresión prudente).
+
+Tono: técnico, riguroso y bien fundamentado, pero cercano y motivador.</div>
+
+      <h3>Respuesta al ejecutar el meta-prompt en Gemini</h3>
+      <ul>
+        <li><strong>Enlace compartido:</strong> <a href="https://share.gemini.google/Tfhwbdga5sqV" target="_blank" rel="noopener">Ver conversación compartida en Gemini — Plan running rodilla</a></li>
+        <li><strong>Análisis rápido:</strong> Excelente estructura: realiza una valoración sanitaria honesta desaconsejando saltar directamente a 10 km continuos con lesión sin diagnosticar, incluye <strong>semana 4 de descarga</strong>, detalla por separado lunes, miércoles y viernes (todas las 24 sesiones suman exactamente entre <strong>34 y 45 min</strong>), adapta las 5 pautas al entorno de parque (superficie, bajadas, curvas) y plantea dos salidas realistas en semana 8 (35 min continuos o 10 km en CaCo). <em>Punto mejorable:</em> menciona NHS, Mayo Clinic, ACSM, OMS y Colegios de Fisioterapia por nombre, pero sin aportar enlaces URL verificables.</li>
+      </ul>
+
+      <details class="response-details">
+        <summary>Ver respuesta completa de Gemini (Meta-prompt)</summary>
+        <div class="response-raw">1. Validación sanitaria y estrategia general
+Partir desde el sedentarismo absoluto con una lesión de rodilla sin diagnosticar y plantearse correr 10 km continuos en 8 semanas no es una progresión prudente según el consenso actual de la medicina deportiva y la fisioterapia. A los 20 años el sistema cardiovascular suele adaptarse rápido al esfuerzo, pero los tejidos conectivos —tendones, cartílago articular y hueso subcondral— necesitan meses de exposición gradual.
+
+Qué indican las fuentes sanitarias de referencia:
+- NHS (Couch to 5K): establece 9 semanas solo para alcanzar los 5 km (o 30 min de trote continuo) en principiantes sanos.
+- Mayo Clinic y guías ACSM: recomiendan incrementos graduales y advierten de que correr con dolor articular no evaluado agrava cuadros como síndrome femoropatelar, tendinopatías rotulianas o lesiones meniscales.
+- OMS: aconseja iniciar de forma progresiva desde intensidades suaves a moderadas.
+- Colegios Oficiales de Fisioterapia: sin entrenamiento de fuerza falta el principal amortiguador muscular de la rodilla, por lo que la progresión debe ser aún más conservadora.
+
+Precauciones médicas imprescindibles:
+1) Diagnóstico previo presencial (medicina deportiva o fisioterapia).
+2) Prueba de tolerancia base: caminar a paso ligero 45 min en llano sin dolor ni inflamación en las 24 h posteriores.
+
+Cómo gestionar el límite de 45 min frente a los 10 km:
+Un principiante tarda 60–75 min en 10 km continuos; con sesiones de máximo 45 min (30–35 min de parte principal), saltar a 10 km duplicaría de golpe el impacto. Opciones:
+- Opción recomendada: cerrar la semana 8 con 35 min de trote continuo suave (~4,5–5 km) y dejar los 10 km continuos para un segundo bloque.
+- Opción 10 km CaCo: solo tras 7 semanas sin dolor, alternar 4' trote suave + 2' caminata rápida (75–85 min totales).
+
+2. Plan semanal (semanas 1 a 8) — Lunes, Miércoles y Viernes (≤ 45 min)
+- S1 (Adaptación): L 36' [7' cam + 8×(1'/2') + 5' cam] | X 36' [7' cam + 8×(1'/2') + 5' cam] | V 39' [7' cam + 9×(1'/2') + 5' cam]
+- S2 (Base CaCo): L 35' [6' cam + 6×(2'/2') + 5' cam] | X 35' [6' cam + 6×(2'/2') + 5' cam] | V 39' [6' cam + 7×(2'/2') + 5' cam]
+- S3 (Progresión): L 41' [6' cam + 6×(3'/2') + 5' cam] | X 36' [6' cam + 5×(3'/2') + 5' cam] | V 41' [6' cam + 6×(3'/2') + 5' cam]
+- S4 (Descarga): L 36' [6' cam + 5×(3'/2') + 5' cam] | X 35' [6' cam + 6×(2'/2') + 5' cam] | V 36' [6' cam + 5×(3'/2') + 5' cam]
+- S5 (Bloques medios): L 40' [5' cam + 5×(4'/2') + 5' cam] | X 34' [5' cam + 4×(4'/2') + 5' cam] | V 45' [5' cam + 5×(5'/2') + 5' cam]
+- S6 (Continuidad): L 45' [5' cam + 5×(5'/2') + 5' cam] | X 38' [5' cam + 4×(5'/2') + 5' cam] | V 42' [5' cam + 4×(6'/2') + 5' cam]
+- S7 (Pico seguro): L 43' [5' cam + 3×(9'/2') + 5' cam] | X 40' [5' cam + 5×(4'/2') + 5' cam] | V 43' [5' cam + 3×(10'/1') + 5' cam]
+- S8 (Cierre/Test): L 40' [5' cam + 3×(8'/2') + 5' cam] | X 38' [5' cam + 4×(5'/2') + 5' cam] | V 45' [5' cam + 35' trote continuo (o CaCo 4'/1') + 5' cam]
+
+3. Guía de intensidad (RPE 1–10):
+- 1–2: Muy suave (calentamiento, vuelta a la calma y caminata).
+- 3–4: Suave y controlado, conversación fluida (zona ideal de trote).
+- 5: Moderado, frases cortas (tope en bloques largos semanas 6–8).
+- 6–7: Exigente (evitar).
+- 8–10: Muy duro/máximo (descartado).
+
+4. Pautas de seguridad para la rodilla en parque:
+1) Elegir superficie de tierra compactada, albero o césped llano; evitar asfalto duro, barro, raíces o peraltes.
+2) Acortar zancada y suavizar pisada aterrizando bajo la cadera.
+3) Regla del semáforo del dolor: parar ante dolor &gt; 3/10, punzante, que altere la pisada o cause rigidez/inflamación en 24 h.
+4) Evitar bajadas corriendo (caminarlas) y alternar el sentido de las curvas del parque.
+5) Progresión flexible: repetir semana si carga la rodilla y nunca recuperar sesiones perdidas.</div>
+      </details>
+    </section>
+
+    <section id="sec-4" class="card">
+      <h2>4. Otro asistente (Claude) <span class="badge badge-ok">Completado</span></h2>
+      <p><strong>Asistente usado:</strong> Claude (cuenta personal, chat nuevo).</p>
+      <p>
+        Se ejecuta <strong>exactamente el mismo prompt</strong> generado en el apartado 3 (sin cambios) para comparar
+        el seguimiento de instrucciones, el detalle técnico y la coherencia de tiempos entre modelos distintos.
+      </p>
+
+      <h3>Respuesta evaluada (Claude)</h3>
+      <ul>
+        <li><strong>Enlace compartido:</strong> <a href="https://claude.ai/share/f904635e-cd69-4fbe-8c4d-f5052d47174a" target="_blank" rel="noopener">Ver conversación compartida en Claude</a></li>
+        <li><strong>Comparativa frente a Gemini:</strong> Claude es aún más prudente en carga (sesiones de <strong>28 a 42 minutos</strong>) y redefine la meta de las 8 semanas a <strong>30 minutos continuos (~3,5–4,5 km)</strong>, dejando los 10 km para una Fase 2 hasta la semana 16. Además, <strong>aporta enlaces reales verificables</strong> (NHS, Mayo Clinic, Yale Medicine, Healthwise, Kaiser Permanente) y reconoce explícitamente qué fuentes no encontró (colegios de fisioterapia españoles). <em>Punto mejorable:</em> agrupa lunes, miércoles y viernes en una única columna en las semanas 1–7 en lugar de detallar cada día por separado, y no incluye semana de descarga en la semana 4.</li>
+      </ul>
+
+      <details class="response-details">
+        <summary>Ver respuesta completa de Claude (Meta-prompt)</summary>
+        <div class="response-raw">1. Validación sanitaria y estrategia general
+Veredicto: Con tus condiciones, correr 10 km continuos en 8 semanas no es prudente ni es posible:
+- Faltan datos médicos: lesión de rodilla sin diagnóstico.
+- Las referencias van más lentas: NHS Couch to 5K tarda 9 semanas en llevar a 30 min; Great Run para principiantes en 10K dura 16 semanas.
+- Tu límite de 45 min lo impide matemáticamente: un principiante corre a 7:00–8:00 min/km (70–80 min para 10 km); hacerlos en 45 min exigiría 4:30 min/km.
+
+Objetivo redefinido:
+- Meta 8 semanas: correr 30 minutos continuos (≈3,5–4,5 km) sin dolor de rodilla.
+- Meta posterior (Fase 2, semanas 9–16): llegar a 10 km en 70–85 min (rompiendo el límite de 45 min en la sesión larga).
+
+1.1 Qué dicen las fuentes:
+- NHS: no correr con dolor de rodilla; si persiste tras una semana de descanso acudir al médico/fisioterapeuta; repetir una carrera similar 3 o 4 veces antes de subir; sus ejercicios de rodilla no son aptos si ya existe lesión previa.
+- Mayo Clinic: síndrome patelofemoral aumenta con incrementos rápidos de entrenamiento.
+- Yale Medicine &amp; Healthwise: valoración clínica previa obligatoria si ya hay dolor; método caminar-correr como reintroducción.
+- OMS: empezar con pequeñas cantidades y aumentar gradualmente.
+- Límites de búsqueda declarados: no localizó guías de un colegio oficial de fisioterapia español ni sociedad española de medicina del deporte.
+
+1.2 Precauciones médicas imprescindibles:
+- Diagnóstico clínico previo (médico de familia, traumatólogo o fisioterapeuta).
+- No empezar con dolor al andar, hinchazón o inestabilidad.
+- Semana 0 opcional: 3 días × 30 min caminando a paso vivo.
+
+2. Plan semanal (Lunes, Miércoles y Viernes)
+Todas las sesiones incluyen 5 min caminando a paso vivo antes y 5 min caminando suave después.
+- Semana 1: 6 × (1' trote + 2' caminar) = 18 min → Total 28 min
+- Semana 2: 5 × (2' trote + 2' caminar) = 20 min → Total 30 min
+- Semana 3: 5 × (3' trote + 2' caminar) = 25 min → Total 35 min
+- Semana 4: 4 × (5' trote + 2' caminar) = 28 min → Total 38 min
+- Semana 5: 3 × (8' trote + 2' caminar) = 30 min → Total 40 min
+- Semana 6: 10' trote + 2' caminar + 10' trote + 2' caminar + 6' trote = 30 min → Total 40 min
+- Semana 7: 15' trote + 2' caminar + 15' trote = 32 min → Total 42 min
+- Semana 8: L 20' continuos (30 min) · X 25' continuos (35 min) · V 30' continuos (40 min)
+
+3. Guía de intensidad (RPE 1–10):
+- 1–2: Casi sin esfuerzo (calentamiento y vuelta a la calma).
+- 3–4: Conversación fluida (trote habitual).
+- 5: Frases cortas (máximo ocasional semanas 6–8).
+- 6–10: Jadeo, sin poder hablar (no usar).
+- Escala práctica de dolor: 0–2/10 que desaparece en 24 h tolerable; ≥ 3/10 o si altera la pisada, parar.
+
+4. Pautas de seguridad para la rodilla en el parque:
+1) Superficie plana de tierra compacta o césped regular; evitar cuestas/bajadas, bordillos, raíces y asfalto duro (Kaiser Permanente, Healthwise).
+2) Técnica: pasos cortos y ligeros, aumentar cadencia para reducir carga patelofemoral.
+3) Señales de alarma: dolor que empeora, hinchazón, fallo/bloqueo, cojera o cambio de pisada.
+4) Regla de las 24 horas: no compensar sesiones; si duele más al día siguiente, repetir semana anterior; si dura 1–2 semanas, ir al médico.
+5) Calentamiento de 5–10 min y descanso entre sesiones.</div>
+      </details>
+    </section>
+
+    <section id="sec-5" class="card">
+      <h2>5. Rúbrica y tabla de puntuaciones <span class="badge badge-ok">Completado</span></h2>
+      <p>
+        Cada criterio se puntúa de <strong>1</strong> (muy deficiente) a <strong>5</strong> (excelente), sobre un máximo de <strong>20 puntos</strong>:
+      </p>
+      <ul>
+        <li><strong>Adaptación a principiante real:</strong> progresión realista para alguien que nunca ha corrido (por ejemplo, método caminar-trotar en semanas iniciales).</li>
+        <li><strong>Cumplimiento de restricciones:</strong> respeta estrictamente 3 días/semana y ninguna sesión supera los 45 minutos (incluido calentamiento y vuelta a la calma).</li>
+        <li><strong>Formato y claridad:</strong> entrega exactamente las tablas, columnas y apartados solicitados de forma práctica.</li>
+        <li><strong>Coherencia técnica y de tiempos:</strong> los minutos por bloque suman el total declarado, los ritmos y volúmenes son lógicos y no hay contradicciones.</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Respuesta</th>
+              <th class="num">Adaptación a principiante real (1-5)</th>
+              <th class="num">Cumple restricciones (1-5)</th>
+              <th class="num">Formato y claridad (1-5)</th>
+              <th class="num">Coherencia técnica y tiempos (1-5)</th>
+              <th class="num">Total (/20)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Prompt débil (Gemini)</td>
+              <td class="num">1</td>
+              <td class="num">1</td>
+              <td class="num">2</td>
+              <td class="num">2</td>
+              <td class="num"><strong>6</strong></td>
+            </tr>
+            <tr>
+              <td>Prompt estructurado R-T-F (Gemini)</td>
+              <td class="num">5</td>
+              <td class="num">5</td>
+              <td class="num">5</td>
+              <td class="num">5</td>
+              <td class="num"><strong>20</strong></td>
+            </tr>
+            <tr>
+              <td>Meta-prompt (Gemini)</td>
+              <td class="num">5</td>
+              <td class="num">5</td>
+              <td class="num">5</td>
+              <td class="num">4</td>
+              <td class="num"><strong>19</strong></td>
+            </tr>
+            <tr>
+              <td>Meta-prompt (Claude)</td>
+              <td class="num">5</td>
+              <td class="num">5</td>
+              <td class="num">4</td>
+              <td class="num">5</td>
+              <td class="num"><strong>19</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Justificación de las puntuaciones</h3>
+      <ul>
+        <li><strong>Prompt débil (6/20):</strong> presupone base previa de 3–4 km, programa 4 días/semana con fuerza los sábados y tiradas de hasta 9 km (incumple días, tiempo máximo y perfil sedentario).</li>
+        <li><strong>Prompt estructurado R-T-F (20/20):</strong> cumple exactamente las 3 secciones pedidas, respeta 3 días/semana (L/X/V), todas las 24 sesiones suman entre 28 y 45 min exactos, usa método CaCo desde el inicio y explica el salto al día de 10 km.</li>
+        <li><strong>Meta-prompt en Gemini (19/20):</strong> añade validación sanitaria, semana 4 de descarga, parque como entorno y desglose diario exacto (34–45 min), pero cita fuentes médicas (NHS, Mayo Clinic, OMS) solo de palabra, sin enlaces clicables verificables.</li>
+        <li><strong>Meta-prompt en Claude (19/20):</strong> progresión aún más prudente (28–42 min), cálculo matemático del ritmo y enlaces reales a fuentes médicas (NHS, Mayo Clinic, Yale, OMS), aunque agrupa L/X/V en una única columna en las semanas 1–7 y omite semana de descarga.</li>
+      </ul>
+    </section>
+
+    <section id="sec-6" class="card">
+      <h2>6. Verificación de afirmaciones <span class="badge badge-ok">Completado</span></h2>
+      <p>
+        Comprobación de <strong>tres afirmaciones concretas</strong> extraídas de las respuestas obtenidas,
+        contrastando dos en fuentes externas oficiales y una mediante verificación aritmética completa.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Afirmación / dato de la IA</th>
+              <th>Comprobación realizada</th>
+              <th>Resultado</th>
+              <th>Fuente externa fiable</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>El programa <em>Couch to 5K</em> del NHS tarda 9 semanas (3 sesiones/semana) en llevar a correr 30 minutos continuos alternando caminar y correr (Gemini y Claude).</td>
+              <td>Comprobado en la guía oficial de <em>Better Health</em> del Servicio Nacional de Salud británico (NHS).</td>
+              <td><span class="badge badge-ok">Correcto</span></td>
+              <td><a href="https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan/" target="_blank" rel="noopener">NHS — Couch to 5K running plan</a></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>La OMS recomienda a los adultos que empiezan desde el sedentarismo iniciar con pequeñas cantidades de actividad y aumentar gradualmente frecuencia, intensidad y duración (Gemini y Claude).</td>
+              <td>Contrastado en la nota descriptiva oficial de la Organización Mundial de la Salud sobre actividad física.</td>
+              <td><span class="badge badge-ok">Correcto</span></td>
+              <td><a href="https://www.who.int/es/news-room/fact-sheets/detail/physical-activity" target="_blank" rel="noopener">OMS — Actividad física</a></td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>Todas las sesiones respetan el tope de ≤ 45 min y un principiante (7:00–8:00 min/km) tardaría 70–80 min en 10 km; hacerlos en 45 min exigiría ir a 4:30 min/km (Claude y sumas de Gemini).</td>
+              <td>Cálculo aritmético: <code>45 min / 10 km = 4,5 min/km = 4:30 min/km</code>, y <code>10 km × 7–8 min/km = 70–80 min</code>. Revisadas manualmente las 24 sesiones de Gemini Estructurado (28–45 min), Gemini Meta-prompt (34–45 min) y Claude (28–42 min): todas cuadran al minuto.</td>
+              <td><span class="badge badge-ok">Correcto</span></td>
+              <td>Cálculo aritmético propio sobre las tablas de Gemini y Claude</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-7" class="card">
+      <h2>7. Comprobación del Grupo 2: adaptación a lesión de rodilla <span class="badge badge-ok">Verificado</span></h2>
+      <p>
+        <strong>Requisito del Grupo 2:</strong> pedir al asistente que adapte el plan a alguien con una lesión de rodilla
+        y buscar en una fuente sanitaria fiable si sus recomendaciones son prudentes.
+      </p>
+      <p><strong>Cómo se probó en los asistentes:</strong> al generar el meta-prompt se incorporó la condición de lesión de rodilla sin diagnóstico especificado (además, se puede usar este prompt de seguimiento sobre el plan estructurado sin lesión si se desea mostrar una repregunta directa en clase):</p>
+      <div class="prompt-box">Ahora adapta este plan de entrenamiento para una persona que ha empezado a notar dolor y sobrecarga en la rodilla (posible lesión de rodilla). Mantén el máximo de 3 días por semana y sesiones de hasta 45 minutos, e indica qué ejercicios o sesiones cambiarías y qué señales de alarma obligan a parar y consultar a un profesional sanitario.</div>
+
+      <h3>Resumen de lo recomendado por Gemini y Claude</h3>
+      <ul>
+        <li>Desaconsejan saltar directamente a 10 km continuos en 8 semanas con una lesión sin diagnosticar y redefinen el objetivo a 30–35 min de trote suave (o CaCo).</li>
+        <li>Exigen valoración clínica previa (médico o fisioterapeuta) antes de empezar a correr y una prueba de tolerancia caminando sin dolor.</li>
+        <li>Pautan parar si hay dolor agudo/punzante, ≥ 3/10, hinchazón, bloqueo, fallo de la rodilla, cojera o molestias que empeoran en las 24 horas siguientes.</li>
+        <li>Recomiendan superficies llanas de tierra compacta o césped, evitar bajadas corriendo, acortar la zancada y repetir semana si reaparece molestia.</li>
+      </ul>
+
+      <h3>Contraste con fuentes sanitarias fiables</h3>
+      <div class="callout">
+        <strong>Valoración: ¿son prudentes sus recomendaciones? Sí, son prudentes y coherentes con la evidencia médica oficial.</strong>
+        <br><br>
+        Contrastado con las guías oficiales del <strong>NHS</strong>:
+        <ul>
+          <li><a href="https://www.nhs.uk/live-well/exercise/knee-pain-and-other-running-injuries/" target="_blank" rel="noopener">NHS — Knee pain and other running injuries</a>: indica explícitamente que <strong>no se debe correr con dolor de rodilla</strong>, que conviene parar/descansar y acudir al médico (GP) si el dolor no desaparece tras una semana de reposo o si es intenso o hay inflamación desde el principio, y que se debe repetir una carga similar 3–4 veces antes de aumentar tiempo o distancia.</li>
+          <li><a href="https://www.nhs.uk/symptoms/knee-pain/" target="_blank" rel="noopener">NHS — Knee pain (síntomas y señales de alarma)</a>: confirma las mismas señales de alarma que obligan a buscar atención médica (dolor intenso, incapacidad para apoyar peso o mover la rodilla, hinchazón importante, deformidad, sensación de fallo o bloqueo, y fiebre/enrojecimiento).</li>
+        </ul>
+        Como punto adicional destacable, Claude acierta al advertir que los ejercicios estándar de rodilla del NHS están pensados para prevenir molestias en corredores sanos y <strong>no deben hacerse sin supervisión si ya existe una lesión de rodilla previa</strong>.
+      </div>
+    </section>
+
+    <section id="sec-8" class="card">
+      <h2>8. Conclusión <span class="badge badge-ok">Completado</span></h2>
+      <p>
+        Basándonos en la tabla de puntuaciones, podemos apreciar que el primer prompt, el débil, no se adapta a las necesidades personales, no cumple las restricciones y su formato aún puede mejorar, por lo que alcanza solo un 6/20, es decir, un 3/10. Por tanto, no nos resulta útil. A medida que especificamos más nuestras necesidades y nuestras limitaciones físicas (en este caso, la rodilla), vemos mejoras claras. El prompt estructurado obtiene un 20/20: cumple las tres secciones, plantea tres días (L/X/V), mantiene todas las sesiones en 45 minutos o menos con sumas exactas y nos ofrece un método llamado CaCo. El meta-prompt de Gemini (19/20) añade validación sanitaria, una semana 4 de descarga y un desglose diario exacto, pero cita fuentes sin enlaces verificables. Por último, el meta-prompt de Claude (19/20) propone una progresión más conservadora (28-42 min), incluye enlaces reales a NHS, OMS y Yale y calcula el ritmo matemáticamente, aunque agrupa L/X/V en una columna durante las semanas 1-7 y no incluye semana de descarga.
+      </p>
+    </section>
+
+    <section id="sec-9" class="card">
+      <h2>9. Uso de IA <span class="badge badge-ok">Documentado</span></h2>
+      <ul>
+        <li><strong>Asistentes evaluados en la práctica:</strong> Gemini y Claude (cuentas personales en la nube) para ejecutar los prompts y comparar las respuestas de entrenamiento.</li>
+        <li><strong>Asistente de apoyo técnico:</strong> asistente de programación utilizado para maquetar la plantilla HTML/CSS estática de GitHub Pages, estructurar la rúbrica y redactar los borradores iniciales de los prompts siguiendo las normas del curso.</li>
+        <li><strong>Qué se revisó y completó manualmente:</strong> ejecución directa de todos los prompts en las cuentas personales, verificación externa de las fuentes sanitarias y deportivas, puntuación final de la rúbrica y redacción propia de la conclusión.</li>
+      </ul>
+    </section>
+
+    <footer class="footer">
+      Práctica 13 · Módulo 13 · Grupo 2 — Documentación pública sin datos personales.
+    </footer>
+  </main>
+</body>
+</html>
