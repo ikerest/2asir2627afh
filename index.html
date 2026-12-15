@@ -3,45 +3,50 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Prácticas de IA — Módulos 13 a 22</title>
+  <title>Cuaderno de Prácticas de IA — Grupo 2</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header id="top" class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="index.html">Cuaderno de Prácticas de IA</a>
       <nav class="nav-links" aria-label="Navegación principal">
-        <a href="index.html">Inicio</a>
+        <a href="index.html" aria-current="page">Inicio</a>
         <a href="practica-13.html">Práctica 13</a>
       </nav>
     </div>
   </header>
 
-  <main class="container">
-    <section class="hero">
-      <span class="badge badge-accent">Grupo 2 · Segunda parte</span>
-      <h1>Prácticas de Inteligencia Artificial (Módulos 13 a 22)</h1>
+  <main id="contenido" class="container">
+    <header class="doc-header">
+      <p class="doc-kicker">Segunda parte · Módulos 13 a 22 · Grupo 2</p>
+      <h1>Prácticas de Inteligencia Artificial</h1>
       <p class="subtitle">
-        Documentación técnica de las prácticas realizadas en el curso: experimentos, capturas,
-        verificaciones y análisis de resultados.
+        Documentación técnica de las prácticas del curso: pruebas realizadas, tablas comparativas,
+        verificación de fuentes y análisis de resultados.
       </p>
-    </section>
+    </header>
 
-    <section class="card-grid" aria-label="Listado de prácticas">
-      <article class="card">
-        <span class="badge badge-ok">Completada</span>
+    <section aria-label="Listado de prácticas">
+      <article class="index-card">
+        <p class="doc-kicker">Módulo 13 · Aplicaciones e ingeniería de prompts</p>
         <h2>Práctica 13. El laboratorio de prompts</h2>
         <p>
-          <strong>Módulo:</strong> 13. Aplicaciones e ingeniería de prompts<br>
-          <strong>Escenario (Grupo 2):</strong> Plan de entrenamiento de 8 semanas para correr 10 km desde cero
-          (máximo 3 días/semana y 45 min/sesión).
+          Comparativa experimental en dos asistentes en la nube (Gemini y Claude) entre un prompt débil,
+          un prompt estructurado (R-T-F con restricciones) y un meta-prompt para el escenario del Grupo 2:
+          plan de entrenamiento de 8 semanas para correr 10 km desde cero (3 días por semana, máximo 45 minutos por sesión).
         </p>
-        <p><a href="practica-13.html">Abrir documentación de la Práctica 13 →</a></p>
+        <p>
+          <a class="cta-link" href="practica-13.html">Abrir documentación de la Práctica 13</a>
+        </p>
       </article>
     </section>
 
     <footer class="footer">
-      Repositorio público de documentación de prácticas (sin datos personales publicados en la web).
+      <span>Repositorio público de documentación de prácticas (sin datos personales en la web).</span>
+      <a class="back-top" href="#top">Volver arriba</a>
     </footer>
   </main>
 </body>
