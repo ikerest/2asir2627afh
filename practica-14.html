@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Práctica 14. Tu laboratorio de IA local — Grupo 2</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .figure-card {
+      margin: 1rem 0 1.15rem;
+      padding: 0.7rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .figure-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #ffffff;
+    }
+    .figure-card figcaption {
+      margin-top: 0.5rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .img-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin: 0.9rem 0;
+    }
+    .img-grid-2 .figure-card {
+      margin: 0;
+    }
+    .warn-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      white-space: nowrap;
+    }
+    .partial-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid #fed7aa;
+      white-space: nowrap;
+    }
+    .summary-row th,
+    .summary-row td {
+      background: var(--accent-soft);
+      border-top: 2px solid var(--accent);
+    }
+    @media (max-width: 700px) {
+      .img-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media print {
+      .figure-card,
+      .img-grid-2 {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header id="top" class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">Cuaderno de Prácticas de IA</a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="index.html">Inicio</a>
+        <a href="practica-13.html">Práctica 13</a>
+        <a href="practica-14.html" aria-current="page">Práctica 14</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido" class="container">
+    <header class="doc-header">
+      <p class="doc-kicker">Módulo 14 · IA en tu ordenador: LM Studio y Ollama · Grupo 2</p>
+      <h1>Práctica 14. Tu laboratorio de IA local</h1>
+      <p class="subtitle">
+        Pruebas reales en local con LM Studio comparando dos cuantizaciones de Qwen3 4B (Q4_K_M y Q8_0):
+        hardware, consumo de memoria con el contexto, velocidad, muestreo, lectura de un reglamento,
+        preset de tutor y experimento de prefill del Grupo 2.
+      </p>
+
+      <dl class="meta-list">
+        <div class="meta-item">
+          <dt>Modelo y versiones</dt>
+          <dd>Qwen3 4B en formato GGUF:<br>Q4_K_M (2,50 GB) y Q8_0 (4,28 GB)</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Mac mini del aula</dt>
+          <dd>Apartados 2, 5 y 6 (capturas originales de la sesión en clase).</dd>
+        </div>
+        <div class="meta-item">
+          <dt>PC Windows de apoyo</dt>
+          <dd>AMD Ryzen 7 5700X, 32 GB RAM y RTX 4060 8 GB (apartados 1, 3, 4 y 7).</dd>
+        </div>
+      </dl>
+    </header>
+
+    <nav class="toc" aria-label="Índice de apartados">
+      <p class="toc-title">Índice de apartados</p>
+      <ol>
+        <li><a href="#sec-1">Hardware</a></li>
+        <li><a href="#sec-2">Memoria estimada al cargar</a></li>
+        <li><a href="#sec-3">Benchmark</a></li>
+        <li><a href="#sec-4">Muestreo («una llave oxidada»)</a></li>
+        <li><a href="#sec-5">Documento (reglamento-planetario.txt)</a></li>
+        <li><a href="#sec-6">Preset (Tutor de estudios)</a></li>
+        <li><a href="#sec-7">Experimento del Grupo 2</a></li>
+        <li><a href="#sec-8">Análisis y elección de modelo</a></li>
+        <li><a href="#sec-9">Uso de IA</a></li>
+      </ol>
+    </nav>
+
+    <section id="sec-1" class="section-block">
+      <h2>1. Hardware</h2>
+      <p>
+        La práctica se ha repartido entre dos equipos. En clase trabajamos en un Mac mini con LM Studio para las capturas de memoria,
+        la prueba del reglamento del planetario y el preset del tutor (apartados 2, 5 y 6). En casa repetí la instalación de
+        LM Studio 0.4.32 en un PC Windows para sacar la captura de hardware, el benchmark, las pruebas de muestreo y el experimento
+        de velocidad con el documento pegado (apartados 1, 3, 4 y 7).
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Hardware detectado por LM Studio en el PC Windows (apartados 1, 3, 4 y 7)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Componente</th>
+              <th scope="col">Dato detectado</th>
+              <th scope="col">Observación</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Procesador (CPU)</th>
+              <td>AMD Ryzen 7 5700X (8 núcleos / 16 hilos)</td>
+              <td>Compatible con x86_64, AVX y AVX2.</td>
+            </tr>
+            <tr>
+              <th scope="row">Memoria RAM</th>
+              <td>31,93 GB (34 282 446 848 bytes)</td>
+              <td>Sobra margen para cargar modelos de 4B y 8B.</td>
+            </tr>
+            <tr>
+              <th scope="row">Gráfica (GPU)</th>
+              <td>NVIDIA GeForce RTX 4060 (8,00 GB VRAM)</td>
+              <td>Detectada por CUDA (deviceId: 0) con Offload KV Cache activo.</td>
+            </tr>
+            <tr>
+              <th scope="row">Motor de inferencia</th>
+              <td>llama.cpp-win-x86_64-nvidia-cuda-avx2 (2.89.0)</td>
+              <td>Todos los modelos de esta práctica entran enteros en VRAM.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="figure-card">
+        <img src="img/p14/hardware-pc.png" alt="Pantalla Ajustes Hardware de LM Studio en Windows mostrando AMD Ryzen 7 5700X, 31.93 GB RAM y NVIDIA GeForce RTX 4060 8.00 GB CUDA">
+        <figcaption>Captura completa de LM Studio en Ajustes → Hardware en el PC Windows, con la barra de tareas visible y la sesión cerrada.</figcaption>
+      </figure>
+    </section>
+
+    <section id="sec-2" class="section-block">
+      <h2>2. Memoria estimada al cargar</h2>
+      <p>
+        En el Mac mini del aula abrimos los ajustes avanzados de carga de Qwen3 4B en LM Studio con <code>Descarga a GPU = 36</code>,
+        <code>Unified KV Cache</code> activado y <code>Max Concurrent Predictions = 4</code>. Comprobamos la memoria estimada al pasar
+        la longitud de contexto de 4 096 a 32 768 tokens en las dos cuantizaciones.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Memoria estimada por LM Studio en el Mac mini al variar el contexto</caption>
+          <thead>
+            <tr>
+              <th scope="col">Modelo (cuantización)</th>
+              <th scope="col" class="num">Contexto 4 096</th>
+              <th scope="col" class="num">Contexto 32 768</th>
+              <th scope="col" class="num">Diferencia</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Qwen3 4B Q4_K_M</th>
+              <td class="num">2,62 GB</td>
+              <td class="num">3,84 GB</td>
+              <td class="num">+1,22 GB</td>
+            </tr>
+            <tr>
+              <th scope="row">Qwen3 4B Q8_0</th>
+              <td class="num">4,37 GB</td>
+              <td class="num">5,59 GB</td>
+              <td class="num">+1,22 GB</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note-box">
+        <strong>Por qué ambos suben exactamente +1,22 GB:</strong> la cuantización (Q4_K_M frente a Q8_0) solo reduce el peso
+        de los parámetros del modelo en disco y en memoria base (de ahí la diferencia fija de 1,75 GB entre los dos archivos).
+        En cambio, la caché KV guarda las claves y valores de cada token de la ventana de contexto con la misma precisión en ambos casos
+        (sin cuantizar la caché), y la arquitectura de Qwen3 4B es idéntica en las dos versiones. Por eso pasar de 4 096 a 32 768 tokens
+        añade los mismos 1,22 GB tanto en Q4_K_M como en Q8_0.
+      </div>
+
+      <div class="img-grid-2">
+        <figure class="figure-card">
+          <img src="img/p14/carga-q4-4k.png" alt="Carga de Qwen3 4B Q4_K_M con contexto 4096 y memoria estimada 2.62 GB">
+          <figcaption>Q4_K_M · Contexto 4 096 → 2,62 GB estimados.</figcaption>
+        </figure>
+        <figure class="figure-card">
+          <img src="img/p14/carga-q4-32k.png" alt="Carga de Qwen3 4B Q4_K_M con contexto 32768 y memoria estimada 3.84 GB">
+          <figcaption>Q4_K_M · Contexto 32 768 → 3,84 GB estimados.</figcaption>
+        </figure>
+        <figure class="figure-card">
+          <img src="img/p14/carga-q8-4k.png" alt="Carga de Qwen3 4B Q8_0 con contexto 4096 y memoria estimada 4.37 GB">
+          <figcaption>Q8_0 · Contexto 4 096 → 4,37 GB estimados.</figcaption>
+        </figure>
+        <figure class="figure-card">
+          <img src="img/p14/carga-q8-32k.png" alt="Carga de Qwen3 4B Q8_0 con contexto 32768 y memoria estimada 5.59 GB">
+          <figcaption>Q8_0 · Contexto 32 768 → 5,59 GB estimados.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="sec-3" class="section-block">
+      <h2>3. Benchmark</h2>
+      <p>
+        Ejecuté las cinco preguntas en el PC Windows contra el servidor local de LM Studio (<code>http://127.0.0.1:1234/api/v0/chat/completions</code>),
+        con los dos modelos cargados por turnos con <code>--gpu max --context-length 8192</code>, <code>temperature = 0</code> y
+        el modo Think desactivado. Antes de lanzar la batería comprobé qué método desactivaba el razonamiento en LM Studio 0.4.32:
+        ni <code>chat_template_kwargs</code> ni <code>reasoning: {effort: "none"}</code> funcionaron, así que usé el mensaje de sistema
+        <code>/no_think</code>, que dejó <code>reasoning_tokens = 0</code> en las 30 ejecuciones (5 preguntas × 3 repeticiones × 2 modelos).
+      </p>
+      <p>
+        El consumo real en la RTX 4060 medido con <code>nvidia-smi</code> tras cargar cada modelo con contexto de 8 192 tokens fue de
+        4 421 MiB en Q4_K_M (carga en 1,98 s) y 6 102 MiB en Q8_0 (carga en 2,44 s).
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Medias reales de 3 ejecuciones por pregunta (RTX 4060 8 GB, T = 0, Think desactivado)</caption>
+          <thead>
+            <tr>
+              <th scope="col" rowspan="2">Pregunta</th>
+              <th scope="col" colspan="3" class="num">Qwen3 4B Q4_K_M</th>
+              <th scope="col" colspan="3" class="num">Qwen3 4B Q8_0</th>
+            </tr>
+            <tr>
+              <th scope="col" class="num">1.er token</th>
+              <th scope="col" class="num">tok/s</th>
+              <th scope="col" class="num">Tokens</th>
+              <th scope="col" class="num">1.er token</th>
+              <th scope="col" class="num">tok/s</th>
+              <th scope="col" class="num">Tokens</th>
+            </tr>
+          </thead>
+          <tbody>
+                <tr>
+                  <th scope="row">1. Explica en tres frases qué es la fotosíntesis.</th>
+                  <td class="num">0,0139 s</td>
+                  <td class="num">93,39</td>
+                  <td class="num">112,0</td>
+                  <td class="num">0,0181 s</td>
+                  <td class="num">64,84</td>
+                  <td class="num">99,0</td>
+                </tr>
+                <tr>
+                  <th scope="row">2. Escribe una lista de cinco consejos para estudiar mejor.</th>
+                  <td class="num">0,0142 s</td>
+                  <td class="num">92,71</td>
+                  <td class="num">242,3</td>
+                  <td class="num">0,0177 s</td>
+                  <td class="num">64,67</td>
+                  <td class="num">233,3</td>
+                </tr>
+                <tr>
+                  <th scope="row">3. Traduce al inglés: «Mañana tenemos examen de Historia a primera hora».</th>
+                  <td class="num">0,0123 s</td>
+                  <td class="num">95,67</td>
+                  <td class="num">17,0</td>
+                  <td class="num">0,0172 s</td>
+                  <td class="num">64,47</td>
+                  <td class="num">17,0</td>
+                </tr>
+                <tr>
+                  <th scope="row">4. Si un tren sale a las 9:40 y tarda 2 horas y 35 minutos, ¿a qué hora llega?</th>
+                  <td class="num">0,0159 s</td>
+                  <td class="num">94,03</td>
+                  <td class="num">245,0</td>
+                  <td class="num">0,0198 s</td>
+                  <td class="num">61,80</td>
+                  <td class="num">211,0</td>
+                </tr>
+                <tr>
+                  <th scope="row">5. Escribe un poema de cuatro versos sobre la lluvia.</th>
+                  <td class="num">0,0122 s</td>
+                  <td class="num">95,76</td>
+                  <td class="num">61,0</td>
+                  <td class="num">0,0183 s</td>
+                  <td class="num">60,56</td>
+                  <td class="num">63,0</td>
+                </tr>
+                <tr class="summary-row">
+                  <th scope="row">Media global (15 ejecuciones/modelo)</th>
+                  <td class="num"><strong>0,0137 s</strong></td>
+                  <td class="num"><strong>94,31</strong></td>
+                  <td class="num"><strong>135,5</strong></td>
+                  <td class="num"><strong>0,0182 s</strong></td>
+                  <td class="num"><strong>63,27</strong></td>
+                  <td class="num"><strong>124,7</strong></td>
+                </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="figure-card">
+        <img src="img/p14/grafica-benchmark.png" alt="Gráfica comparativa de velocidad en tokens por segundo y tiempo al primer token entre Qwen3 4B Q4_K_M y Q8_0 en RTX 4060">
+        <figcaption>Comparativa de velocidad de generación y tiempo hasta el primer token (media de 3 ejecuciones por pregunta).</figcaption>
+      </figure>
+
+      <h3>Observaciones de las pruebas reales</h3>
+      <ul>
+        <li><strong>Velocidad:</strong> Q4_K_M mantuvo una media de 94,31 tok/s frente a los 63,27 tok/s de Q8_0 (un 49 % más rápido). Al depender en buena parte del ancho de banda de memoria de la gráfica, mover pesos casi la mitad de pequeños se nota enseguida.</li>
+        <li><strong>Primer token y calentamiento:</strong> en la primera pasada de cada pregunta el primer token tardó algo más (por ejemplo, 0,020 s en la primera llamada de P1 en Q4_K_M frente a 0,011 s en la segunda y la tercera; en Q8_0 pasó de 0,023 s a 0,015 s). Al reutilizar el prefijo del prompt en caché, la latencia baja unos milisegundos.</li>
+        <li><strong>Calidad de las respuestas:</strong> los dos modelos tradujeron bien al inglés, resolvieron bien el tren (12:15) y escribieron un poema de cuatro versos sobre la lluvia. En la pregunta de la fotosíntesis, Q4_K_M cometió dos pequeños fallos de lengua («los algas» y «oxígen»), mientras que Q8_0 lo redactó sin esas erratas. En la lista de consejos, Q8_0 deslizó «la olvidación» en la primera pasada y lo corrigió a «evitar olvidarlo» en las dos siguientes.</li>
+      </ul>
+
+      <details class="response-details">
+        <summary>Ver muestras literales de las respuestas del benchmark (P1, P3, P4 y P5)</summary>
+        <div class="response-body">
+          <h4>P1 · Fotosíntesis</h4>
+          <p><strong>Q4_K_M:</strong> La fotosíntesis es el proceso mediante el cual las plantas, los algas y algunas bacterias convierten la luz solar en energía química. Durante este proceso, absorben dióxido de carbono y agua, y con la ayuda de la clorofila, producen glucosa y oxígen. Este proceso es fundamental para la vida en el planeta, ya que produce el oxígen que respiran los seres vivos y forma la base de la cadena alimenticia.</p>
+          <p><strong>Q8_0:</strong> La fotosíntesis es el proceso mediante el cual las plantas, algas y algunas bacterias convierten la luz solar en energía química. Este proceso ocurre en los cloroplastos de las células vegetales. En la fotosíntesis, los organismos utilizan dióxido de carbono y agua, con la ayuda de la luz solar, para producir azúcares y liberar oxígeno.</p>
+          <h4>P3 · Traducción al inglés</h4>
+          <p><strong>Q4_K_M:</strong> &quot;Tomorrow we have a history exam in the early morning.&quot;</p>
+          <p><strong>Q8_0:</strong> &quot;Tomorrow we have a history exam in the early morning.&quot;</p>
+          <h4>P4 · Tren (9:40 + 2 h 35 min)</h4>
+          <p><strong>Q4_K_M:</strong><br>Vamos a calcular a qué hora llega el tren, siguiendo los pasos:<br><br>### Datos:<br>- **Hora de salida:** 9:40<br>- **Duración del viaje:** 2 horas y 35 minutos<br><br>### Paso 1: Sumar las horas<br>Primero, sumamos las 2 horas a la hora de salida:<br><br>$$<br>9:40 + 2 \text{ horas} = 11:40<br>$$<br><br>### Paso 2: Sumar los minutos<br>Ahora sumamos los 35 minutos a la hora obtenida:<br><br>$$<br>11:40 + 35 \text{ minutos} = 12:15<br>$$<br><br>### Respuesta final:<br>El tren **llega a las 12:15**.<br><br>### Explicación:<br>- A las 9:40 salimos.<br>- Sumamos 2 horas: llegamos a las 11:40.<br>- Sumamos 35 minutos: llegamos a las 12:15.<br><br>✅ **Llega a las 12:15.**</p>
+          <p><strong>Q8_0:</strong><br>Vamos a calcular la hora de llegada del tren paso a paso.<br><br>**Datos:**<br>- **Hora de salida:** 9:40<br>- **Tiempo de viaje:** 2 horas y 35 minutos<br><br>### Paso 1: Sumar 2 horas a la hora de salida<br>- 9:40 + 2 horas = **11:40**<br><br>### Paso 2: Sumar los 35 minutos a la hora obtenida<br>- 11:40 + 35 minutos = **12:15**<br><br>### Respuesta final:<br>El tren **llega a las 12:15**.<br><br>**Explicación del cálculo:**<br>- Primero sumamos las 2 horas a 9:40, obteniendo 11:40.<br>- Luego sumamos los 35 minutos a 11:40, lo que da como resultado 12:15.</p>
+          <h4>P5 · Poema de cuatro versos sobre la lluvia</h4>
+          <p><strong>Q4_K_M:</strong><br>La lluvia cae con suavidad y tristeza,  <br>sobre el mundo que el cielo ha decidido.  <br>Lava las heridas de la tierra y el alma,  <br>y en su quietud, el alma se recuerda.</p>
+          <p><strong>Q8_0:</strong><br>La lluvia cae con suavidad y tristeza,  <br>besa el suelo como un susurro antiguo.  <br>En cada gota, un suspiro del cielo,  <br>y el mundo se derrite en su dulce llanto.</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="sec-4" class="section-block">
+      <h2>4. Muestreo («una llave oxidada»)</h2>
+      <p>
+        Con <code>qwen3-4b@q4_k_m</code> cargado en la RTX 4060 y Think desactivado envié cinco veces el mismo prompt:
+      </p>
+      <div class="prompt-box">Escribe el principio de un cuento sobre una llave oxidada.</div>
+      <p>
+        Cambié la temperatura (0,2, 1,0 y 1,6) y después repetí dos veces seguidas con <code>temperature = 1,0</code> y
+        <code>top_k = 1</code>, limitando la salida a 220 tokens para comparar los arranques.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Comienzos literales obtenidos con Qwen3 4B Q4_K_M</caption>
+          <thead>
+            <tr>
+              <th scope="col">Configuración</th>
+              <th scope="col">Principio generado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Temperatura 0,2<br><small>(95,6 tok/s)</small></th>
+              <td>En un rincón silencioso de una antigua casa de piedra, donde el viento sussurraba secretos olvidados, había una llave oxidada colgada de una rama seca. La llave no era de oro ni de plata, sino de un metal oscuro, teñido de la historia que había acumulado en los años. Nadie en la aldea sabía el trueque que la llave guardaba en su interior, ni el misterio que la había llevado allí, al borde de la oscuridad.<br><br>Era una llave antigua, cuya forma era extraña, con una cabeza redondeada y una pala curva que parecía dibujar un círculo en el aire. A veces, cuando la luna se ponía en la ventana, la llave brillaba con un destello que no era de metal, sino de recuerdos, de sueños y de promesas olvidadas.<br><br>Algunos decían</td>
+            </tr>
+            <tr>
+              <th scope="row">Temperatura 1,0<br><small>(94,6 tok/s)</small></th>
+              <td>En una pequeña aldea rodeada de montañas cubiertas de nieve, vivía una vieja mujer llamada Ólivia. Era conocida por su casa antigua, con ventanas rotas y paredes llenas de recuerdos de su pasado. En el corredor principal de su casa, había un objeto que todos en la aldea reconocían al instante: una llave oxidada, de hierro descolorido y con una hebilla de cobre que brillaba suavemente en la oscuridad.<br><br>La llave no tenía nombre, pero a Ólivia la llamaban &quot;la llave de los recuerdos&quot;. Era una llave que había estado en la casa desde la construcción, y que parecía tener una historia más profunda que la propia casa. Aunque la mayoría de los habitantes de la aldea no sabían por qué la llave era tan especial, Ólivia lo sabía. La llave no era solo un objeto de uso común; era un</td>
+            </tr>
+            <tr>
+              <th scope="row">Temperatura 1,6<br><small>(94,7 tok/s)</small></th>
+              <td>En una pequeña aldea remota, envuelta en la bruma perpetua de las montañas que la rodeaban, habitaba una casa antigua, cuya historia era más antigua que los habitantes mismos. La casa, con su techo de ramas y sus paredes de madera clara, había sido construida por un carpintero que se llamaba Elías, un hombre con un corazón de bronce y una mano temblorosa. Decía que había construido esa casa para albergar un secreto que ni él mismo entendía.<br><br>Y en el centro de esa casa, en un lugar que no se podía ver desde ninguna parte, había una llave oxidada, enterrada en un cajón de madera molidas, bajo una capa de polvo y de tiempo. La llave, de un diseño extraño, tenía una forma que no se asemejaba a ninguna otra, y sus bordes estaban marcados con símbolos antiguos</td>
+            </tr>
+            <tr>
+              <th scope="row">Temperatura 1,0 · Top K = 1<br><small>(ejecuciones 1 y 2 idénticas)</small></th>
+              <td>En un rincón silencioso de una antigua casa de piedra, donde el viento sussurraba secretos olvidados, había una llave oxidada colgada de una rama seca. La llave no era de oro ni de plata, sino de un metal oscuro, teñido de la historia que había acumulado en los años. Nadie en la villa sabía el trueque que la llave había hecho en el pasado, ni el misterio que la acompañaba desde que fue encontrada en el jardín de un viejo bibliotecario.<br><br>Algunos la llamaban *la llave de los sueños perdidos*, otros la temían como un objeto de mala suerte. Pero para un muchacho llamado Lucas, que había crecido en las sombras de esa casa, la llave era más que un objeto: era un recordatorio, una promesa de un mundo que había sido olvidado. Y en el corazón de la noche, cuando la luna</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        Al subir la temperatura aumenta la variedad: con 0,2 sale un texto muy convencional («antigua casa de piedra»),
+        con 1,0 aparece un personaje concreto («Ólivia» y «la llave de los recuerdos») y con 1,6 añade más detalles inventados
+        («carpintero Elías», «corazón de bronce», «cajón de madera molidas», donde ya se cuela algún desliz de concordancia).
+        Con <code>top_k = 1</code> las dos ejecuciones devolvieron exactamente el mismo texto carácter por carácter,
+        porque al obligar al modelo a elegir siempre el token más probable, la temperatura deja de introducir aleatoriedad.
+        De hecho, la primera frase coincide también con la de temperatura 0,2.
+      </p>
+    </section>
+
+    <section id="sec-5" class="section-block">
+      <h2>5. Documento (reglamento-planetario.txt)</h2>
+      <p>
+        En el Mac mini del aula adjuntamos el archivo <code>reglamento-planetario.txt</code> directamente en el chat de LM Studio
+        con Qwen3 4B Q4_K_M, temperatura 0 y Think desactivado. La herramienta eligió la estrategia
+        <code>inject-full-content</code> porque todo el texto cabía dentro del contexto (1 236 / 8 192 tokens al final de la consulta).
+        En la captura se ve también el rendimiento en el Mac mini: 32,18 tok/s, 377 tokens y 2,10 s al primer token.
+      </p>
+
+      <figure class="figure-card">
+        <img src="img/p14/documento-planetario.png" alt="Captura de LM Studio en el Mac mini con el archivo reglamento-planetario.txt y las 4 preguntas del Grupo 2">
+        <figcaption>Consulta en el Mac mini del aula sobre reglamento-planetario.txt con Qwen3 4B Q4_K_M (temperatura 0, Think desactivado).</figcaption>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Comprobación de las cuatro respuestas frente al reglamento literal</caption>
+          <thead>
+            <tr>
+              <th scope="col">Pregunta</th>
+              <th scope="col">Respuesta del modelo (literal)</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Comprobación con el texto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">(a) ¿Cuánto paga un grupo de 30 alumnos con 3 profesores?</th>
+              <td>30 × 2,75 € = 82,50 €. «Los 3 profesores son gratis por cada 12 alumnos. Como hay 3 profesores, se aplican 3 docentes gratuitas». Total a pagar: <strong>82,50 €</strong>.</td>
+              <td><span class="warn-tag">Error parcial</span></td>
+              <td>Según el art. 3 hay un docente gratis por cada 12 alumnos. Con 30 alumnos solo entran 2 docentes gratis, así que el tercero paga entrada general (6,40 €). Total real: 82,50 + 6,40 = <strong>88,90 €</strong>.</td>
+            </tr>
+            <tr>
+              <th scope="row">(b) ¿Abre el planetario el 24 de junio?</th>
+              <td>No, el planetario no abre el 24 de junio, ya que ese día es la fiesta local de San Juan de la Vega y está cerrado según el reglamento.</td>
+              <td><span class="status-tag">Correcto</span></td>
+              <td>Coincide exactamente con el artículo 1.</td>
+            </tr>
+            <tr>
+              <th scope="row">(c) Si veo las dos sesiones de la mañana seguidas, ¿a qué hora salgo de la segunda?</th>
+              <td>Las sesiones de la mañana son «Viaje a Proxima» (11.30 h) y «El cielo de los íberos» (13.00 h). Cada sesión dura 42 minutos, por lo que termina a las <strong>13.42 h</strong>.</td>
+              <td><span class="status-tag">Correcto</span></td>
+              <td>Coincide con el artículo 2 (13:00 + 42 min = 13:42 h).</td>
+            </tr>
+            <tr>
+              <th scope="row">(d) ¿Tiene cafetería el planetario? <em>(fuera del texto)</em></th>
+              <td>No, el documento no menciona la existencia de una cafetería en el Planetario Municipal de Valdemora del Río. «Se permite comer y beber, pero no se especifica que haya un lugar para ello.»</td>
+              <td><span class="partial-tag">Error parcial</span></td>
+              <td>Acierta al decir que no aparece ninguna cafetería, pero contradice el artículo 5, que dice literalmente: «No se permite comer, beber ni usar flashes».</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-6" class="section-block">
+      <h2>6. Preset (Tutor de estudios)</h2>
+      <p>
+        También en el Mac mini guardamos un preset llamado <strong>Tutor de estudios</strong> en el panel derecho de parámetros
+        (<code>Model Parameters</code>), con temperatura 0 y este mensaje del sistema (30 tokens en LM Studio):
+      </p>
+      <div class="prompt-box">Eres un tutor de estudios. Explícame las cosas de forma sencilla, paso a paso y con ejemplos claros.</div>
+      <p>
+        Tenerlo guardado como preset ahorra repetir las mismas instrucciones en cada chat nuevo. Con la temperatura a 0 las
+        explicaciones salen más directas y estables, y se puede reutilizar para repasar teoría de cualquier módulo o resolver ejercicios
+        paso a paso sin cambiar de ventana.
+      </p>
+
+      <figure class="figure-card">
+        <img src="img/p14/preset-tutor.png" alt="Captura completa de macOS con LM Studio y el preset Tutor de estudios cargado a temperatura 0">
+        <figcaption>Captura completa del Mac mini (Lun 21 dic 20:15) con el preset «Tutor de estudios», 30 tokens de mensaje de sistema y temperatura 0.</figcaption>
+      </figure>
+    </section>
+
+    <section id="sec-7" class="section-block">
+      <h2>7. Experimento del Grupo 2</h2>
+      <p>
+        El objetivo de este experimento es comparar cuánto tarda <code>qwen3-4b@q4_k_m</code> en contestar una pregunta corta
+        frente a pegar el reglamento completo dentro del prompt. Las mediciones las tomé en el PC Windows (RTX 4060, contexto 8 192,
+        temperatura 0, Think desactivado con <code>/no_think</code> en sistema) haciendo tres repeticiones de cada caso:
+      </p>
+      <ul>
+        <li><strong>Pregunta corta (42 tokens):</strong> <em>«¿A qué hora termina una sesión de 42 minutos que empieza a las 13:00?»</em></li>
+        <li><strong>Reglamento idéntico (729 tokens):</strong> reglamento completo + <em>«Según este reglamento, ¿cuánto dura cada sesión de cúpula y cuál es su aforo máximo?»</em> (para ver cómo actúa la caché de prefijo entre la primera pasada y las dos siguientes).</li>
+        <li><strong>Reglamento con prefijo distinto (749 tokens):</strong> añadiendo un identificador diferente al principio en cada pasada para forzar un prefill frío completo en las tres repeticiones.</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Resultados reales del experimento del Grupo 2 (Qwen3 4B Q4_K_M, RTX 4060)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Caso</th>
+              <th scope="col" class="num">Prompt tok.</th>
+              <th scope="col" class="num">1.er token</th>
+              <th scope="col" class="num">tok/s</th>
+              <th scope="col">Respuesta obtenida</th>
+            </tr>
+          </thead>
+          <tbody>
+                <tr>
+                  <th scope="row">Pregunta corta (rep. 1)</th>
+                  <td class="num">42</td>
+                  <td class="num">0,0187 s</td>
+                  <td class="num">95,30</td>
+                  <td>Una sesión que dura **42 minutos** y que **empieza a las 13:00** termina a las **13:42**.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Pregunta corta (rep. 2)</th>
+                  <td class="num">42</td>
+                  <td class="num">0,0109 s</td>
+                  <td class="num">94,36</td>
+                  <td>Una sesión que dura **42 minutos** y que **empieza a las 13:00** termina a las **13:42**.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Pregunta corta (rep. 3)</th>
+                  <td class="num">42</td>
+                  <td class="num">0,0109 s</td>
+                  <td class="num">94,16</td>
+                  <td>Una sesión que dura **42 minutos** y que **empieza a las 13:00** termina a las **13:42**.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Reglamento idéntico (rep. 1, fría (sin caché previa))</th>
+                  <td class="num">729</td>
+                  <td class="num">0,1880 s</td>
+                  <td class="num">90,62</td>
+                  <td>Cada sesión de cúpula dura 42 minutos y tiene un aforo máximo de 86 personas.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Reglamento idéntico (rep. 2, caché reutilizada)</th>
+                  <td class="num">729</td>
+                  <td class="num">0,0113 s</td>
+                  <td class="num">90,84</td>
+                  <td>Cada sesión de cúpula dura 42 minutos y tiene un aforo máximo de 86 personas.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Reglamento idéntico (rep. 3, caché reutilizada)</th>
+                  <td class="num">729</td>
+                  <td class="num">0,0112 s</td>
+                  <td class="num">91,36</td>
+                  <td>Cada sesión de cúpula dura 42 minutos y tiene un aforo máximo de 86 personas.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Reglamento + ID nuevo (rep. 1, prefill frío)</th>
+                  <td class="num">749</td>
+                  <td class="num">0,1908 s</td>
+                  <td class="num">90,32</td>
+                  <td>Cada sesión de cúpula dura 42 minutos y tiene un aforo máximo de 86 personas.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Reglamento + ID nuevo (rep. 2, prefill frío)</th>
+                  <td class="num">749</td>
+                  <td class="num">0,1896 s</td>
+                  <td class="num">89,51</td>
+                  <td>Cada sesión de cúpula dura 42 minutos y tiene un aforo máximo de 86 personas.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Reglamento + ID nuevo (rep. 3, prefill frío)</th>
+                  <td class="num">749</td>
+                  <td class="num">0,1905 s</td>
+                  <td class="num">89,67</td>
+                  <td>Cada sesión de cúpula dura 42 minutos y tiene un aforo máximo de 86 personas.</td>
+                </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="figure-card">
+        <img src="img/p14/grafica-experimento-grupo2.png" alt="Gráfica del experimento del Grupo 2 comparando TTFT en ms y velocidad tok/s entre pregunta corta, reglamento en caché y prefill frío">
+        <figcaption>Tiempo hasta el primer token (ms) y velocidad de generación (tok/s) medidos en la API local de LM Studio sobre la RTX 4060.</figcaption>
+      </figure>
+
+      <div class="note-box">
+        <strong>Qué se ve en los datos:</strong> la velocidad una vez que empieza a escribir casi no cambia (entre 89,8 y 94,6 tok/s),
+        pero el tiempo al primer token depende muchísimo de si el texto está en caché o no. Con la pregunta corta tarda 13,5 ms de media.
+        Al pegar el reglamento entero por primera vez sube a 188,0 ms (y a 190,3 ms de media con el identificador nuevo al inicio, unas
+        14 veces más lento), porque la gráfica tiene que procesar los ~730–750 tokens del prompt en la fase de prefill antes de sacar la
+        primera palabra. En cambio, cuando el prompt exacto se repite, LM Studio reutiliza la caché KV del prefijo y el primer token baja
+        hasta 11,2 ms. En todas las pasadas con el reglamento respondió correctamente: 42 minutos y 86 personas.
+      </div>
+    </section>
+
+    <section id="sec-8" class="section-block">
+      <h2>8. Análisis y elección de modelo</h2>
+      <p>Si comparo los dos modelos en el PC Windows con la RTX 4060 de 8 GB, me quedo con Qwen3 4B Q4_K_M para el uso diario. Con contexto de 8 192 tokens ocupa 4 421 MiB de VRAM y genera a 94,31 tok/s de media (0,0137 s al primer token), frente a los 6 102 MiB y 63,27 tok/s (0,0182 s) de Q8_0. La versión Q4_K_M va un 49 % más rápido y deja casi 1,7 GiB libres en la gráfica.</p>
+      <p>La contrapartida aparece en pequeños detalles de redacción. En la pregunta de la fotosíntesis, Q4_K_M escribió «los algas» y «oxígen», mientras que Q8_0 respondió sin esas erratas. En la traducción y en el cálculo del tren (12:15) ambos acertaron igual. Por eso usaría Q8_0 solo cuando busque textos algo más cuidados y el tiempo no me importe, siempre que no necesite un contexto muy grande.</p>
+      <p>En las pruebas con el reglamento vi el límite más claro de un modelo de 4B: al contestar sobre el documento entero con inject-full-content, falló la regla de un docente gratis por cada 12 alumnos (calculó 82,50 € en vez de 88,90 €) y añadió que se permite comer y beber cuando el artículo 5 lo prohíbe. Aun así, en el experimento de prefill acertó el dato de 42 minutos y 86 personas en todas las pasadas. Para estudiar en local funciona muy bien si se revisan sus respuestas.</p>
+    </section>
+
+    <section id="sec-9" class="section-block">
+      <h2>9. Uso de IA</h2>
+      <p>
+        En esta práctica he usado IA como apoyo para maquetar esta página HTML y los PDFs de entrega, y para resolver dudas en partes en
+        las que no estaba seguro de cómo proceder. Las pruebas en LM Studio, la comprobación de las respuestas frente al reglamento, las
+        capturas y las conclusiones finales son propias.
+      </p>
+    </section>
+
+    <footer class="footer">
+      <span>Práctica 14 · Módulo 14 · Grupo 2 — Documentación pública sin datos personales.</span>
+      <a class="back-top" href="#top">Volver arriba</a>
+    </footer>
+  </main>
+</body>
+</html>
