@@ -252,7 +252,7 @@
         con los dos modelos cargados por turnos con <code>--gpu max --context-length 8192</code>, <code>temperature = 0</code> y
         el modo Think desactivado. Antes de lanzar la batería comprobé qué método desactivaba el razonamiento en LM Studio 0.4.32:
         ni <code>chat_template_kwargs</code> ni <code>reasoning: {effort: "none"}</code> funcionaron, así que usé el mensaje de sistema
-        <code>/no_think</code>, que dejó <code>reasoning_tokens = 0</code> en las 30 ejecuciones (5 preguntas × 3 repeticiones × 2 modelos).
+        <code>/no_think</code>, en la prueba inicial y en muestreo dejó <code>reasoning_tokens = 0</code>, y en las 30 ejecuciones del benchmark (5 preguntas × 3 repeticiones × 2 modelos) se guardó vacío el campo <code>reasoning_content</code> y sin etiquetas <code>&lt;think&gt;</code>.
       </p>
       <p>
         El consumo real en la RTX 4060 medido con <code>nvidia-smi</code> tras cargar cada modelo con contexto de 8 192 tokens fue de
@@ -286,7 +286,7 @@
                   <td class="num">0,0181 s</td>
                   <td class="num">64,84</td>
                   <td class="num">99,0</td>
-                </tr>
+                </tr>
                 <tr>
                   <th scope="row">2. Escribe una lista de cinco consejos para estudiar mejor.</th>
                   <td class="num">0,0142 s</td>
@@ -295,7 +295,7 @@
                   <td class="num">0,0177 s</td>
                   <td class="num">64,67</td>
                   <td class="num">233,3</td>
-                </tr>
+                </tr>
                 <tr>
                   <th scope="row">3. Traduce al inglés: «Mañana tenemos examen de Historia a primera hora».</th>
                   <td class="num">0,0123 s</td>
@@ -304,7 +304,7 @@
                   <td class="num">0,0172 s</td>
                   <td class="num">64,47</td>
                   <td class="num">17,0</td>
-                </tr>
+                </tr>
                 <tr>
                   <th scope="row">4. Si un tren sale a las 9:40 y tarda 2 horas y 35 minutos, ¿a qué hora llega?</th>
                   <td class="num">0,0159 s</td>
@@ -313,7 +313,7 @@
                   <td class="num">0,0198 s</td>
                   <td class="num">61,80</td>
                   <td class="num">211,0</td>
-                </tr>
+                </tr>
                 <tr>
                   <th scope="row">5. Escribe un poema de cuatro versos sobre la lluvia.</th>
                   <td class="num">0,0122 s</td>
@@ -322,7 +322,7 @@
                   <td class="num">0,0183 s</td>
                   <td class="num">60,56</td>
                   <td class="num">63,0</td>
-                </tr>
+                </tr>
                 <tr class="summary-row">
                   <th scope="row">Media global (15 ejecuciones/modelo)</th>
                   <td class="num"><strong>0,0137 s</strong></td>
@@ -344,7 +344,7 @@
       <h3>Observaciones de las pruebas reales</h3>
       <ul>
         <li><strong>Velocidad:</strong> Q4_K_M mantuvo una media de 94,31 tok/s frente a los 63,27 tok/s de Q8_0 (un 49 % más rápido). Al depender en buena parte del ancho de banda de memoria de la gráfica, mover pesos casi la mitad de pequeños se nota enseguida.</li>
-        <li><strong>Primer token y calentamiento:</strong> en la primera pasada de cada pregunta el primer token tardó algo más (por ejemplo, 0,020 s en la primera llamada de P1 en Q4_K_M frente a 0,011 s en la segunda y la tercera; en Q8_0 pasó de 0,023 s a 0,015 s). Al reutilizar el prefijo del prompt en caché, la latencia baja unos milisegundos.</li>
+        <li><strong>Primer token y calentamiento:</strong> en la primera pasada de cada pregunta el primer token tardó algo más (por ejemplo, 0,020 s en la primera llamada de P1 en Q4_K_M frente a 0,011 s en la segunda y la tercera; en Q8_0 pasó de 0,023 s a 0,015–0,016 s). Al reutilizar el prefijo del prompt en caché, la latencia baja unos milisegundos.</li>
         <li><strong>Calidad de las respuestas:</strong> los dos modelos tradujeron bien al inglés, resolvieron bien el tren (12:15) y escribieron un poema de cuatro versos sobre la lluvia. En la pregunta de la fotosíntesis, Q4_K_M cometió dos pequeños fallos de lengua («los algas» y «oxígen»), mientras que Q8_0 lo redactó sin esas erratas. En la lista de consejos, Q8_0 deslizó «la olvidación» en la primera pasada y lo corrigió a «evitar olvidarlo» en las dos siguientes.</li>
       </ul>
 
@@ -524,56 +524,56 @@
                   <td class="num">0,0187 s</td>
                   <td class="num">95,30</td>
                   <td>Una sesión que dura **42 minutos** y que **empieza a las 13:00** termina a las **13:42**.</td>
-                </tr>
+                </tr>
                 <tr>
                   <th scope="row">Pregunta corta (rep. 2)</th>
                   <td class="num">42</td>
                   <td class="num">0,0109 s</td>
                   <td class="num">94,36</td>
                   <td>Una sesión que dura **42 minutos** y que **empieza a las 13:00** termina a las **13:42**.</td>
-                </tr>
+                </tr>
                 <tr>
                   <th scope="row">Pregunta corta (rep. 3)</th>
                   <td class="num">42</td>
                   <td class="num">0,0109 s</td>
                   <td class="num">94,16</td>
                   <td>Una sesión que dura **42 minutos** y que **empieza a las 13:00** termina a las **13:42**.</td>
-                </tr>
+                </tr>
                 <tr>
                   <th scope="row">Reglamento idéntico (rep. 1, fría (sin caché previa))</th>
                   <td class="num">729</td>
                   <td class="num">0,1880 s</td>
                   <td class="num">90,62</td>
                   <td>Cada sesión de cúpula dura 42 minutos y tiene un aforo máximo de 86 personas.</td>
-                </tr>
+                </tr>
                 <tr>
                   <th scope="row">Reglamento idéntico (rep. 2, caché reutilizada)</th>
                   <td class="num">729</td>
                   <td class="num">0,0113 s</td>
                   <td class="num">90,84</td>
                   <td>Cada sesión de cúpula dura 42 minutos y tiene un aforo máximo de 86 personas.</td>
-                </tr>
+                </tr>
                 <tr>
                   <th scope="row">Reglamento idéntico (rep. 3, caché reutilizada)</th>
                   <td class="num">729</td>
                   <td class="num">0,0112 s</td>
                   <td class="num">91,36</td>
                   <td>Cada sesión de cúpula dura 42 minutos y tiene un aforo máximo de 86 personas.</td>
-                </tr>
+                </tr>
                 <tr>
                   <th scope="row">Reglamento + ID nuevo (rep. 1, prefill frío)</th>
                   <td class="num">749</td>
                   <td class="num">0,1908 s</td>
                   <td class="num">90,32</td>
                   <td>Cada sesión de cúpula dura 42 minutos y tiene un aforo máximo de 86 personas.</td>
-                </tr>
+                </tr>
                 <tr>
                   <th scope="row">Reglamento + ID nuevo (rep. 2, prefill frío)</th>
                   <td class="num">749</td>
                   <td class="num">0,1896 s</td>
                   <td class="num">89,51</td>
                   <td>Cada sesión de cúpula dura 42 minutos y tiene un aforo máximo de 86 personas.</td>
-                </tr>
+                </tr>
                 <tr>
                   <th scope="row">Reglamento + ID nuevo (rep. 3, prefill frío)</th>
                   <td class="num">749</td>
@@ -602,7 +602,7 @@
 
     <section id="sec-8" class="section-block">
       <h2>8. Análisis y elección de modelo</h2>
-      <p>Si comparo los dos modelos en el PC Windows con la RTX 4060 de 8 GB, me quedo con Qwen3 4B Q4_K_M para el uso diario. Con contexto de 8 192 tokens ocupa 4 421 MiB de VRAM y genera a 94,31 tok/s de media (0,0137 s al primer token), frente a los 6 102 MiB y 63,27 tok/s (0,0182 s) de Q8_0. La versión Q4_K_M va un 49 % más rápido y deja casi 1,7 GiB libres en la gráfica.</p>
+      <p>Si comparo los dos modelos en el PC Windows con la RTX 4060 de 8 GB, me quedo con Qwen3 4B Q4_K_M para el uso diario. Con contexto de 8 192 tokens ocupa 4 421 MiB de VRAM y genera a 94,31 tok/s de media (0,0137 s al primer token), frente a los 6 102 MiB y 63,27 tok/s (0,0182 s) de Q8_0. Q4_K_M va un 49 % más rápido y ahorra 1,64 GiB frente a Q8_0 (deja ~3,7 GiB libres en la RTX 4060, frente a ~2,0 GiB con Q8_0).</p>
       <p>La contrapartida aparece en pequeños detalles de redacción. En la pregunta de la fotosíntesis, Q4_K_M escribió «los algas» y «oxígen», mientras que Q8_0 respondió sin esas erratas. En la traducción y en el cálculo del tren (12:15) ambos acertaron igual. Por eso usaría Q8_0 solo cuando busque textos algo más cuidados y el tiempo no me importe, siempre que no necesite un contexto muy grande.</p>
       <p>En las pruebas con el reglamento vi el límite más claro de un modelo de 4B: al contestar sobre el documento entero con inject-full-content, falló la regla de un docente gratis por cada 12 alumnos (calculó 82,50 € en vez de 88,90 €) y añadió que se permite comer y beber cuando el artículo 5 lo prohíbe. Aun así, en el experimento de prefill acertó el dato de 42 minutos y 86 personas en todas las pasadas. Para estudiar en local funciona muy bien si se revisan sus respuestas.</p>
     </section>
