@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Práctica 14. Tu laboratorio de IA local — Grupo 2</title>
+  <title>Práctica 14. Tu laboratorio de IA local · Grupo 2</title>
   <link rel="stylesheet" href="styles.css">
   <style>
     .figure-card {
@@ -218,11 +218,13 @@
       </div>
 
       <div class="note-box">
-        <strong>Por qué ambos suben exactamente +1,22 GB:</strong> la cuantización (Q4_K_M frente a Q8_0) solo reduce el peso
-        de los parámetros del modelo en disco y en memoria base (de ahí la diferencia fija de 1,75 GB entre los dos archivos).
-        En cambio, la caché KV guarda las claves y valores de cada token de la ventana de contexto con la misma precisión en ambos casos
-        (sin cuantizar la caché), y la arquitectura de Qwen3 4B es idéntica en las dos versiones. Por eso pasar de 4 096 a 32 768 tokens
-        añade los mismos 1,22 GB tanto en Q4_K_M como en Q8_0.
+        <strong>Por qué ambos suben +1,22 GB:</strong> la cuantización (Q4_K_M frente a Q8_0) solo reduce el peso
+        de los parámetros del modelo en disco y en memoria base, de ahí la diferencia fija de 1,75 GB en la estimación de memoria
+        (unos 1,78 GB en el tamaño del archivo en disco). En cambio, la caché KV guarda las claves y valores de cada token de la
+        ventana de contexto con la misma precisión en los dos casos (sin cuantizar la caché), y la arquitectura de Qwen3 4B no cambia.
+        Por eso pasar de 4 096 a 32 768 tokens suma los mismos 1,22 GB en Q4_K_M y en Q8_0. Conviene tener en cuenta que ese +1,22 GB
+        sale del estimador <em>Beta</em> de LM Studio al cargar; el cálculo teórico de la caché KV en FP16 para Qwen3 4B es bastante
+        mayor (unos 3,94 GiB), así que mejor tomar esa cifra como orientación y comprobar siempre la VRAM real con <code>nvidia-smi</code>.
       </div>
 
       <div class="img-grid-2">
@@ -252,7 +254,7 @@
         con los dos modelos cargados por turnos con <code>--gpu max --context-length 8192</code>, <code>temperature = 0</code> y
         el modo Think desactivado. Antes de lanzar la batería comprobé qué método desactivaba el razonamiento en LM Studio 0.4.32:
         ni <code>chat_template_kwargs</code> ni <code>reasoning: {effort: "none"}</code> funcionaron, así que usé el mensaje de sistema
-        <code>/no_think</code>, en la prueba inicial y en muestreo dejó <code>reasoning_tokens = 0</code>, y en las 30 ejecuciones del benchmark (5 preguntas × 3 repeticiones × 2 modelos) se guardó vacío el campo <code>reasoning_content</code> y sin etiquetas <code>&lt;think&gt;</code>.
+        <code>/no_think</code>. En la prueba inicial y en muestreo dejó <code>reasoning_tokens = 0</code>, y en las 30 ejecuciones del benchmark (5 preguntas × 3 repeticiones × 2 modelos) el campo <code>reasoning_content</code> quedó vacío y no apareció ninguna etiqueta <code>&lt;think&gt;</code>.
       </p>
       <p>
         El consumo real en la RTX 4060 medido con <code>nvidia-smi</code> tras cargar cada modelo con contexto de 8 192 tokens fue de
@@ -343,9 +345,9 @@
 
       <h3>Observaciones de las pruebas reales</h3>
       <ul>
-        <li><strong>Velocidad:</strong> Q4_K_M mantuvo una media de 94,31 tok/s frente a los 63,27 tok/s de Q8_0 (un 49 % más rápido). Al depender en buena parte del ancho de banda de memoria de la gráfica, mover pesos casi la mitad de pequeños se nota enseguida.</li>
+        <li><strong>Velocidad:</strong> Q4_K_M mantuvo una media de 94,31 tok/s frente a los 63,27 tok/s de Q8_0 (un 49 % más rápido). Como esta velocidad depende mucho del ancho de banda de la memoria de la gráfica, mover pesos casi la mitad de pequeños se nota enseguida.</li>
         <li><strong>Primer token y calentamiento:</strong> en la primera pasada de cada pregunta el primer token tardó algo más (por ejemplo, 0,020 s en la primera llamada de P1 en Q4_K_M frente a 0,011 s en la segunda y la tercera; en Q8_0 pasó de 0,023 s a 0,015–0,016 s). Al reutilizar el prefijo del prompt en caché, la latencia baja unos milisegundos.</li>
-        <li><strong>Calidad de las respuestas:</strong> los dos modelos tradujeron bien al inglés, resolvieron bien el tren (12:15) y escribieron un poema de cuatro versos sobre la lluvia. En la pregunta de la fotosíntesis, Q4_K_M cometió dos pequeños fallos de lengua («los algas» y «oxígen»), mientras que Q8_0 lo redactó sin esas erratas. En la lista de consejos, Q8_0 deslizó «la olvidación» en la primera pasada y lo corrigió a «evitar olvidarlo» en las dos siguientes.</li>
+        <li><strong>Calidad de las respuestas:</strong> los dos modelos tradujeron bien al inglés, acertaron el problema del tren (12:15) y escribieron un poema de cuatro versos sobre la lluvia. En la pregunta de la fotosíntesis, Q4_K_M tuvo dos fallos de redacción («los algas» y «oxígen»), mientras que Q8_0 lo escribió sin esas erratas. En la lista de consejos, Q8_0 coló «la olvidación» en la primera pasada y lo corrigió a «evitar olvidarlo» en las dos siguientes.</li>
       </ul>
 
       <details class="response-details">
@@ -411,10 +413,10 @@
       <p>
         Al subir la temperatura aumenta la variedad: con 0,2 sale un texto muy convencional («antigua casa de piedra»),
         con 1,0 aparece un personaje concreto («Ólivia» y «la llave de los recuerdos») y con 1,6 añade más detalles inventados
-        («carpintero Elías», «corazón de bronce», «cajón de madera molidas», donde ya se cuela algún desliz de concordancia).
+        («carpintero Elías», «corazón de bronce», «cajón de madera molidas», donde ya se cuela algún fallo de concordancia).
         Con <code>top_k = 1</code> las dos ejecuciones devolvieron exactamente el mismo texto carácter por carácter,
-        porque al obligar al modelo a elegir siempre el token más probable, la temperatura deja de introducir aleatoriedad.
-        De hecho, la primera frase coincide también con la de temperatura 0,2.
+        porque al obligar al modelo a elegir siempre el token más probable, la temperatura deja de afectar.
+        De hecho, las dos primeras frases coinciden también con las de temperatura 0,2.
       </p>
     </section>
 
@@ -540,7 +542,7 @@
                   <td>Una sesión que dura **42 minutos** y que **empieza a las 13:00** termina a las **13:42**.</td>
                 </tr>
                 <tr>
-                  <th scope="row">Reglamento idéntico (rep. 1, fría (sin caché previa))</th>
+                  <th scope="row">Reglamento idéntico (rep. 1, en frío y sin caché previa)</th>
                   <td class="num">729</td>
                   <td class="num">0,1880 s</td>
                   <td class="num">90,62</td>
@@ -592,19 +594,20 @@
 
       <div class="note-box">
         <strong>Qué se ve en los datos:</strong> la velocidad una vez que empieza a escribir casi no cambia (entre 89,8 y 94,6 tok/s),
-        pero el tiempo al primer token depende muchísimo de si el texto está en caché o no. Con la pregunta corta tarda 13,5 ms de media.
-        Al pegar el reglamento entero por primera vez sube a 188,0 ms (y a 190,3 ms de media con el identificador nuevo al inicio, unas
-        14 veces más lento), porque la gráfica tiene que procesar los ~730–750 tokens del prompt en la fase de prefill antes de sacar la
-        primera palabra. En cambio, cuando el prompt exacto se repite, LM Studio reutiliza la caché KV del prefijo y el primer token baja
-        hasta 11,2 ms. En todas las pasadas con el reglamento respondió correctamente: 42 minutos y 86 personas.
+        pero el tiempo al primer token depende mucho de si el texto está en caché o no. Con la pregunta corta tarda 13,5 ms de media.
+        Al pegar el reglamento entero por primera vez sube a 188,0 ms (y a 190,3 ms de media con el identificador nuevo al inicio),
+        que es unas 14× más lento que la media de la pregunta corta (13,5 ms) y unas 10,2× más lento comparando solo primeras pasadas en frío
+        (190,3 ms frente a 18,7 ms), porque la gráfica tiene que procesar los ~730–750 tokens del prompt en la fase de prefill antes de sacar
+        la primera palabra. En cambio, cuando el prompt exacto se repite, LM Studio reutiliza la caché KV del prefijo y el primer token baja
+        hasta 11,2 ms. En todas las pasadas con el reglamento respondió bien: 42 minutos y 86 personas.
       </div>
     </section>
 
     <section id="sec-8" class="section-block">
       <h2>8. Análisis y elección de modelo</h2>
-      <p>Si comparo los dos modelos en el PC Windows con la RTX 4060 de 8 GB, me quedo con Qwen3 4B Q4_K_M para el uso diario. Con contexto de 8 192 tokens ocupa 4 421 MiB de VRAM y genera a 94,31 tok/s de media (0,0137 s al primer token), frente a los 6 102 MiB y 63,27 tok/s (0,0182 s) de Q8_0. Q4_K_M va un 49 % más rápido y ahorra 1,64 GiB frente a Q8_0 (deja ~3,7 GiB libres en la RTX 4060, frente a ~2,0 GiB con Q8_0).</p>
-      <p>La contrapartida aparece en pequeños detalles de redacción. En la pregunta de la fotosíntesis, Q4_K_M escribió «los algas» y «oxígen», mientras que Q8_0 respondió sin esas erratas. En la traducción y en el cálculo del tren (12:15) ambos acertaron igual. Por eso usaría Q8_0 solo cuando busque textos algo más cuidados y el tiempo no me importe, siempre que no necesite un contexto muy grande.</p>
-      <p>En las pruebas con el reglamento vi el límite más claro de un modelo de 4B: al contestar sobre el documento entero con inject-full-content, falló la regla de un docente gratis por cada 12 alumnos (calculó 82,50 € en vez de 88,90 €) y añadió que se permite comer y beber cuando el artículo 5 lo prohíbe. Aun así, en el experimento de prefill acertó el dato de 42 minutos y 86 personas en todas las pasadas. Para estudiar en local funciona muy bien si se revisan sus respuestas.</p>
+      <p>Para el uso diario en el PC Windows con la RTX 4060 de 8 GB me quedo con Qwen3 4B Q4_K_M. Con 8 192 tokens de contexto ocupa 4 421 MiB y genera a 94,31 tok/s de media, frente a los 6 102 MiB y 63,27 tok/s de Q8_0: va un 49 % más rápido y ahorra 1,64 GiB de VRAM (unos 3,7 GiB libres frente a 2,0 GiB).</p>
+      <p>La diferencia de calidad es pequeña. En la fotosíntesis Q4_K_M escribió «los algas» y «oxígen», mientras que Q8_0 no tuvo erratas; en la traducción y el tren (12:15) ambos acertaron igual. Usaría Q8_0 solo para textos algo más cuidados cuando no importe tardar más y el contexto sea corto.</p>
+      <p>En el experimento de prefill se vio además cuánto pesa la caché: pegar el reglamento en frío llevó el primer token a unos 190 ms, pero repetir el mismo texto lo bajó a unos 11 ms. Al preguntar sobre el documento completo salió el límite de un modelo de 4B: calculó 82,50 € en vez de 88,90 € al fallar la regla de un docente gratis por cada 12 alumnos, y dijo que se podía comer y beber cuando el artículo 5 lo prohíbe. Aun así, acertó los 42 minutos y las 86 personas en todas las pasadas del experimento. Para estudiar en local viene muy bien, pero conviene revisar siempre los datos.</p>
     </section>
 
     <section id="sec-9" class="section-block">
@@ -617,7 +620,7 @@
     </section>
 
     <footer class="footer">
-      <span>Práctica 14 · Módulo 14 · Grupo 2 — Documentación pública sin datos personales.</span>
+      <span>Práctica 14 · Módulo 14 · Grupo 2 · Documentación pública sin datos personales.</span>
       <a class="back-top" href="#top">Volver arriba</a>
     </footer>
   </main>
