@@ -134,8 +134,8 @@
     <section id="sec-1" class="section-block">
       <h2>1. Hardware</h2>
       <p>
-        La práctica se ha repartido entre dos equipos. En clase trabajamos en un Mac mini con LM Studio para las capturas de memoria,
-        la prueba del reglamento del planetario y el preset del tutor (apartados 2, 5 y 6). En casa repetí la instalación de
+        La práctica se ha repartido entre dos equipos. En clase hemos trabajado en un Mac mini con LM Studio para las capturas de memoria,
+        la prueba del reglamento del planetario y el preset del tutor (apartados 2, 5 y 6). En casa he repetido la instalación de
         LM Studio 0.4.32 en un PC Windows para sacar la captura de hardware, el benchmark, las pruebas de muestreo y el experimento
         de velocidad con el documento pegado (apartados 1, 3, 4 y 7).
       </p>
@@ -184,8 +184,8 @@
     <section id="sec-2" class="section-block">
       <h2>2. Memoria estimada al cargar</h2>
       <p>
-        En el Mac mini del aula abrimos los ajustes avanzados de carga de Qwen3 4B en LM Studio con <code>Descarga a GPU = 36</code>,
-        <code>Unified KV Cache</code> activado y <code>Max Concurrent Predictions = 4</code>. Comprobamos la memoria estimada al pasar
+        En el Mac mini del aula hemos abierto los ajustes avanzados de carga de Qwen3 4B en LM Studio con <code>Descarga a GPU = 36</code>,
+        <code>Unified KV Cache</code> activado y <code>Max Concurrent Predictions = 4</code>. Hemos comprobado la memoria estimada al pasar
         la longitud de contexto de 4 096 a 32 768 tokens en las dos cuantizaciones.
       </p>
 
@@ -250,14 +250,14 @@
     <section id="sec-3" class="section-block">
       <h2>3. Benchmark</h2>
       <p>
-        Ejecuté las cinco preguntas en el PC Windows contra el servidor local de LM Studio (<code>http://127.0.0.1:1234/api/v0/chat/completions</code>),
+        He ejecutado las cinco preguntas en el PC Windows contra el servidor local de LM Studio (<code>http://127.0.0.1:1234/api/v0/chat/completions</code>),
         con los dos modelos cargados por turnos con <code>--gpu max --context-length 8192</code>, <code>temperature = 0</code> y
-        el modo Think desactivado. Antes de lanzar la batería comprobé qué método desactivaba el razonamiento en LM Studio 0.4.32:
-        ni <code>chat_template_kwargs</code> ni <code>reasoning: {effort: "none"}</code> funcionaron, así que usé el mensaje de sistema
-        <code>/no_think</code>. En la prueba inicial y en muestreo dejó <code>reasoning_tokens = 0</code>, y en las 30 ejecuciones del benchmark (5 preguntas × 3 repeticiones × 2 modelos) el campo <code>reasoning_content</code> quedó vacío y no apareció ninguna etiqueta <code>&lt;think&gt;</code>.
+        el modo Think desactivado. Antes de lanzar la batería he comprobado qué método desactivaba el razonamiento en LM Studio 0.4.32:
+        ni <code>chat_template_kwargs</code> ni <code>reasoning: {effort: "none"}</code> han funcionado, así que he usado el mensaje de sistema
+        <code>/no_think</code>. En la prueba inicial y en muestreo ha dejado <code>reasoning_tokens = 0</code>, y en las 30 ejecuciones del benchmark (5 preguntas × 3 repeticiones × 2 modelos) el campo <code>reasoning_content</code> ha quedado vacío y no ha aparecido ninguna etiqueta <code>&lt;think&gt;</code>.
       </p>
       <p>
-        El consumo real en la RTX 4060 medido con <code>nvidia-smi</code> tras cargar cada modelo con contexto de 8 192 tokens fue de
+        El consumo real en la RTX 4060 medido con <code>nvidia-smi</code> tras cargar cada modelo con contexto de 8 192 tokens ha sido de
         4 421 MiB en Q4_K_M (carga en 1,98 s) y 6 102 MiB en Q8_0 (carga en 2,44 s).
       </p>
 
@@ -345,9 +345,9 @@
 
       <h3>Observaciones de las pruebas reales</h3>
       <ul>
-        <li><strong>Velocidad:</strong> Q4_K_M mantuvo una media de 94,31 tok/s frente a los 63,27 tok/s de Q8_0 (un 49 % más rápido). Como esta velocidad depende mucho del ancho de banda de la memoria de la gráfica, mover pesos casi la mitad de pequeños se nota enseguida.</li>
-        <li><strong>Primer token y calentamiento:</strong> en la primera pasada de cada pregunta el primer token tardó algo más (por ejemplo, 0,020 s en la primera llamada de P1 en Q4_K_M frente a 0,011 s en la segunda y la tercera; en Q8_0 pasó de 0,023 s a 0,015–0,016 s). Al reutilizar el prefijo del prompt en caché, la latencia baja unos milisegundos.</li>
-        <li><strong>Calidad de las respuestas:</strong> los dos modelos tradujeron bien al inglés, acertaron el problema del tren (12:15) y escribieron un poema de cuatro versos sobre la lluvia. En la pregunta de la fotosíntesis, Q4_K_M tuvo dos fallos de redacción («los algas» y «oxígen»), mientras que Q8_0 lo escribió sin esas erratas. En la lista de consejos, Q8_0 coló «la olvidación» en la primera pasada y lo corrigió a «evitar olvidarlo» en las dos siguientes.</li>
+        <li><strong>Velocidad:</strong> Q4_K_M ha mantenido una media de 94,31 tok/s frente a los 63,27 tok/s de Q8_0 (un 49 % más rápido). Como esta velocidad depende mucho del ancho de banda de la memoria de la gráfica, mover pesos casi la mitad de pequeños se nota enseguida.</li>
+        <li><strong>Primer token y calentamiento:</strong> en la primera pasada de cada pregunta el primer token ha tardado algo más (por ejemplo, 0,020 s en la primera llamada de P1 en Q4_K_M frente a 0,011 s en la segunda y la tercera; en Q8_0 ha pasado de 0,023 s a 0,015–0,016 s). Al reutilizar el prefijo del prompt en caché, la latencia baja unos milisegundos.</li>
+        <li><strong>Calidad de las respuestas:</strong> los dos modelos han traducido bien al inglés, han acertado el problema del tren (12:15) y han escrito un poema de cuatro versos sobre la lluvia. En la pregunta de la fotosíntesis, Q4_K_M ha tenido dos fallos de redacción («los algas» y «oxígen»), mientras que Q8_0 lo ha escrito sin esas erratas. En la lista de consejos, Q8_0 ha colado «la olvidación» en la primera pasada y lo ha corregido a «evitar olvidarlo» en las dos siguientes.</li>
       </ul>
 
       <details class="response-details">
@@ -372,11 +372,11 @@
     <section id="sec-4" class="section-block">
       <h2>4. Muestreo («una llave oxidada»)</h2>
       <p>
-        Con <code>qwen3-4b@q4_k_m</code> cargado en la RTX 4060 y Think desactivado envié cinco veces el mismo prompt:
+        Con <code>qwen3-4b@q4_k_m</code> cargado en la RTX 4060 y Think desactivado he enviado cinco veces el mismo prompt:
       </p>
       <div class="prompt-box">Escribe el principio de un cuento sobre una llave oxidada.</div>
       <p>
-        Cambié la temperatura (0,2, 1,0 y 1,6) y después repetí dos veces seguidas con <code>temperature = 1,0</code> y
+        He cambiado la temperatura (0,2, 1,0 y 1,6) y después he repetido dos veces seguidas con <code>temperature = 1,0</code> y
         <code>top_k = 1</code>, limitando la salida a 220 tokens para comparar los arranques.
       </p>
 
@@ -414,7 +414,7 @@
         Al subir la temperatura aumenta la variedad: con 0,2 sale un texto muy convencional («antigua casa de piedra»),
         con 1,0 aparece un personaje concreto («Ólivia» y «la llave de los recuerdos») y con 1,6 añade más detalles inventados
         («carpintero Elías», «corazón de bronce», «cajón de madera molidas», donde ya se cuela algún fallo de concordancia).
-        Con <code>top_k = 1</code> las dos ejecuciones devolvieron exactamente el mismo texto carácter por carácter,
+        Con <code>top_k = 1</code> las dos ejecuciones han devuelto exactamente el mismo texto carácter por carácter,
         porque al obligar al modelo a elegir siempre el token más probable, la temperatura deja de afectar.
         De hecho, las dos primeras frases coinciden también con las de temperatura 0,2.
       </p>
@@ -423,8 +423,8 @@
     <section id="sec-5" class="section-block">
       <h2>5. Documento (reglamento-planetario.txt)</h2>
       <p>
-        En el Mac mini del aula adjuntamos el archivo <code>reglamento-planetario.txt</code> directamente en el chat de LM Studio
-        con Qwen3 4B Q4_K_M, temperatura 0 y Think desactivado. La herramienta eligió la estrategia
+        En el Mac mini del aula hemos adjuntado el archivo <code>reglamento-planetario.txt</code> directamente en el chat de LM Studio
+        con Qwen3 4B Q4_K_M, temperatura 0 y Think desactivado. La herramienta ha elegido la estrategia
         <code>inject-full-content</code> porque todo el texto cabía dentro del contexto (1 236 / 8 192 tokens al final de la consulta).
         En la captura se ve también el rendimiento en el Mac mini: 32,18 tok/s, 377 tokens y 2,10 s al primer token.
       </p>
@@ -478,7 +478,7 @@
     <section id="sec-6" class="section-block">
       <h2>6. Preset (Tutor de estudios)</h2>
       <p>
-        También en el Mac mini guardamos un preset llamado <strong>Tutor de estudios</strong> en el panel derecho de parámetros
+        También en el Mac mini hemos guardado un preset llamado <strong>Tutor de estudios</strong> en el panel derecho de parámetros
         (<code>Model Parameters</code>), con temperatura 0 y este mensaje del sistema (30 tokens en LM Studio):
       </p>
       <div class="prompt-box">Eres un tutor de estudios. Explícame las cosas de forma sencilla, paso a paso y con ejemplos claros.</div>
@@ -498,7 +498,7 @@
       <h2>7. Experimento del Grupo 2</h2>
       <p>
         El objetivo de este experimento es comparar cuánto tarda <code>qwen3-4b@q4_k_m</code> en contestar una pregunta corta
-        frente a pegar el reglamento completo dentro del prompt. Las mediciones las tomé en el PC Windows (RTX 4060, contexto 8 192,
+        frente a pegar el reglamento completo dentro del prompt. Las mediciones las he tomado en el PC Windows (RTX 4060, contexto 8 192,
         temperatura 0, Think desactivado con <code>/no_think</code> en sistema) haciendo tres repeticiones de cada caso:
       </p>
       <ul>
@@ -593,21 +593,22 @@
       </figure>
 
       <div class="note-box">
-        <strong>Qué se ve en los datos:</strong> la velocidad una vez que empieza a escribir casi no cambia (entre 89,8 y 94,6 tok/s),
-        pero el tiempo al primer token depende mucho de si el texto está en caché o no. Con la pregunta corta tarda 13,5 ms de media.
-        Al pegar el reglamento entero por primera vez sube a 188,0 ms (y a 190,3 ms de media con el identificador nuevo al inicio),
-        que es unas 14× más lento que la media de la pregunta corta (13,5 ms) y unas 10,2× más lento comparando solo primeras pasadas en frío
-        (190,3 ms frente a 18,7 ms), porque la gráfica tiene que procesar los ~730–750 tokens del prompt en la fase de prefill antes de sacar
-        la primera palabra. En cambio, cuando el prompt exacto se repite, LM Studio reutiliza la caché KV del prefijo y el primer token baja
-        hasta 11,2 ms. En todas las pasadas con el reglamento respondió bien: 42 minutos y 86 personas.
+        <strong>Qué se ve en los datos:</strong> cuando el modelo empieza a escribir, la velocidad apenas cambia y se mueve entre
+        89,8 y 94,6 tok/s. Lo que sí cambia mucho es el tiempo hasta la primera palabra, según el texto esté en caché o no:
+        con la pregunta corta ha tardado 13,5 ms de media y 18,7 ms en frío. Al pegar el reglamento entero por primera vez en frío
+        ha subido a 188,0 ms, y con un identificador nuevo al principio ha quedado en 190,3 ms de media. Eso es unas 14× más lento
+        que la media de la pregunta corta y unas 10,2× frente a la primera pasada en frío, porque la gráfica tiene que leer los
+        ~730–750 tokens en la fase de prefill. En cambio, cuando se ha repetido el reglamento exacto, LM Studio ha reutilizado la
+        caché KV y el primer token ha bajado a 11,2 ms. En todas las pasadas con el reglamento ha respondido bien: 42 minutos y
+        86 personas.
       </div>
     </section>
 
     <section id="sec-8" class="section-block">
       <h2>8. Análisis y elección de modelo</h2>
-      <p>Para el uso diario en el PC Windows con la RTX 4060 de 8 GB me quedo con Qwen3 4B Q4_K_M. Con 8 192 tokens de contexto ocupa 4 421 MiB y genera a 94,31 tok/s de media, frente a los 6 102 MiB y 63,27 tok/s de Q8_0: va un 49 % más rápido y ahorra 1,64 GiB de VRAM (unos 3,7 GiB libres frente a 2,0 GiB).</p>
-      <p>La diferencia de calidad es pequeña. En la fotosíntesis Q4_K_M escribió «los algas» y «oxígen», mientras que Q8_0 no tuvo erratas; en la traducción y el tren (12:15) ambos acertaron igual. Usaría Q8_0 solo para textos algo más cuidados cuando no importe tardar más y el contexto sea corto.</p>
-      <p>En el experimento de prefill se vio además cuánto pesa la caché: pegar el reglamento en frío llevó el primer token a unos 190 ms, pero repetir el mismo texto lo bajó a unos 11 ms. Al preguntar sobre el documento completo salió el límite de un modelo de 4B: calculó 82,50 € en vez de 88,90 € al fallar la regla de un docente gratis por cada 12 alumnos, y dijo que se podía comer y beber cuando el artículo 5 lo prohíbe. Aun así, acertó los 42 minutos y las 86 personas en todas las pasadas del experimento. Para estudiar en local viene muy bien, pero conviene revisar siempre los datos.</p>
+      <p>En cuanto a mi decisión para el uso diario en mi PC, me quedaría con Qwen3 4B Q4_K_M. Con 8 192 tokens de contexto ocupa 4 421 MiB y genera a 94,31 tok/s de media, frente a los 6 102 MiB y 63,27 tok/s de Q8_0, ya que va un 50 % más rápido aproximadamente y ahorra unos 1,60 GiB de VRAM.</p>
+      <p>En cuanto a calidad, va a existir una diferencia menor, ya que en la fotosíntesis Q4_K_M escribió «los algas» y «oxígen», mientras que Q8_0 no tuvo errores en la escritura; en la traducción y el tren (12:15) ambos acertaron igual. Usaría Q8_0 solo para textos algo más cuidados cuando no importe tardar más y el contexto sea corto.</p>
+      <p>En nuestro experimento de prefill hemos visto cuánto pesa la caché: pegar el reglamento en frío llevó el primer token a unos 190 ms, pero repetir el mismo texto lo bajó a unos 11 ms. Al preguntar sobre el documento completo salió el límite de un modelo de 4B: calculó 82,50 € en vez de 88,90 € al fallar la regla de un docente gratis por cada 12 alumnos, y dijo que se podía comer y beber cuando el artículo 5 lo prohíbe. Aun así, acertó los 42 minutos y las 86 personas en todas las pasadas. Para estudiar en local viene muy bien, pero conviene revisar siempre los datos con otra IA externa o algo en lo que basarnos como segunda fuente.</p>
     </section>
 
     <section id="sec-9" class="section-block">
